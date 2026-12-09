@@ -361,17 +361,21 @@ const Icon = {
 
 /* ── Content ──────────────────────────────────────────────────────────────── */
 
+/* 2026-12-09: rewritten around the two ads. K1 = the paid shoot that lands
+   late; K2 = the retakes that keep experts off video. The generic "week three"
+   and "editing tax" cards spoke to neither. */
+/* `stamp` (2026-12-09 design pass) is lifted from each card's own copy, so no
+   new figure is introduced: three takes, a week's wait, the AI look. */
 const PROBLEMS = [
-  { icon: Icon.camera, title: 'Week three', body: "You start posting video with real intent. By week three the filming has quietly stopped, and you know it." },
-  { icon: Icon.clock, title: 'The editing tax', body: "An editor takes a week per video, and you're out of things to send them anyway." },
-  { icon: Icon.spark, title: 'The AI look', body: "You've tried the tools. The output screams AI, and you're not putting that under your name." },
-  { icon: Icon.user, title: "You're the product", body: 'Nobody else can make this content. Which is exactly why it never gets made.' },
+  { stamp: 'Take 3', title: 'One more take', body: 'Phone up, light on, mic in. Three takes, a stumble, delete. The last video on your profile is months old.' },
+  { stamp: '+1 week', title: 'The shoot day', body: 'You book the camera guy, block half a day, then wait a week for the edit. By then the topic has moved on.' },
+  { stamp: 'AI?', title: 'The AI look', body: "You've tried the tools. The output looks like AI, and you won't put that under your name." },
 ];
 
 const STEPS = [
-  { n: '01', t: 'Record once', d: 'Fifteen minutes, on your phone, sitting down. I tell you exactly what to say. That is the whole ask, for the entire engagement, not just the first month.' },
-  { n: '02', t: 'Send a topic', d: 'A sentence is enough. I research it, write the script, and send it to you. Nothing renders until you reply "ok".' },
-  { n: '03', t: 'Get finished videos', d: 'Script written, video made, captions and music on it, ready to post. You will never get raw AI output with your face on it.' },
+  { n: '1', chip: '15 min, once', t: 'Record once', d: 'Fifteen minutes, on your phone, sitting down. I tell you exactly what to say. That is the whole ask, for the entire engagement, not just the first month.' },
+  { n: '2', chip: 'One sentence', t: 'Send a topic', d: 'A sentence is enough. I research it, write the script, and send it to you. Nothing renders until you reply "ok".' },
+  { n: '3', chip: 'Ready to post', t: 'Get finished videos', d: 'Script written, video made, captions and music on it, ready to post. You will never get raw AI output with your face on it.' },
 ];
 
 /* `was` (optional) carries a genuine introductory price, shown against the struck
@@ -399,16 +403,19 @@ type Hero = { h1a: string; h1b: string; hot: string; lede: string };
 const HEROES: Record<'base' | 'k1' | 'k2', Hero> = {
   base: { h1a: 'Your own AI avatar.', h1b: 'A reel ', hot: 'every week', lede: 'For owners and experts who are the face of their business, without the shoots or the camera.' },
   k1: { h1a: 'No shoot day.', h1b: 'Your reel, out while the ', hot: 'topic is live', lede: 'For owners who already pay for shoots, and still post after the moment has passed.' },
-  k2: { h1a: 'On video every week.', h1b: 'Never on ', hot: 'camera again', lede: 'For the face of the business who would rather not be filmed. Every video is labelled as AI.' },
+  /* K2 became "Then and Now" on 2026-12-09: the ad opens on "Same face. Same
+     voice. Only one of us had to film." */
+  k2: { h1a: 'Same face. Same voice.', h1b: 'You film ', hot: 'once', lede: 'For the face of the business who hates retakes. One 15-minute recording, then your AI twin makes the reels. Every one is labelled as AI.' },
 };
 
+/* Trimmed to five on 2026-12-09 (mobile: the form now sits above this list).
+   Dropped: "do it myself" (the DIY persona is not targeted), "are you an agency"
+   and "is this allowed" (both covered by the label answer and the footer). */
 const FAQS = [
+  { q: 'Will it really look like me?', a: 'It is built from your own 15-minute recording: your face, your voice, the way you talk. The video at the top of this page is me, made the same way. If you want to see your own before any monthly plan, start with a single trial reel.' },
   { q: 'Will my audience feel tricked?', a: 'They should not, because nothing is hidden. The video is labelled as AI, the words are yours, and you approve every script before it exists. Where a platform asks for an AI label, it gets one. The people who get into trouble here are the ones pretending, and that is a choice they made, not something the format did to them.' },
-  { q: "Can't I just do this myself with the software?", a: 'In principle, yes, the tools are available to anyone. But the software is the easy part. What you would still be doing every single week is choosing the topic, researching it, writing a script that sounds like you, generating, cutting, captioning, scoring and actually shipping it. That is the work, and that is what I sell. If you have those hours free and enjoy that craft, do it yourself. I mean that.' },
   { q: 'How much of my time does this actually take?', a: 'One fifteen-minute recording at the start. After that: send a topic, reply "ok" to a script. That is the whole ongoing commitment.' },
-  { q: 'Are you an agency?', a: 'No. One person, me. I run the ads, write the scripts and edit the videos myself. No account managers, nothing handed to a junior. That is also why the client count is capped.' },
   { q: 'What if I hate the result?', a: 'Buy one video for ₹3,999 and find out before committing to anything monthly. If you continue, that ₹3,999 comes off your first month. Every reel includes two rounds of changes. There is no setup fee and no lock-in on the monthly plan either. If it stops working, stop, and I hand your recording back.' },
-  { q: 'Is this allowed on Instagram and YouTube?', a: 'Yes, with disclosure. Both platforms ask you to label realistic AI-generated content, and that label gets applied. The rules exist to stop people passing synthetic footage off as real, which is the opposite of how this is built.' },
   { q: 'Whose account does my avatar live in?', a: 'Mine, operated under a written agreement. It is used only for scripts you approved, never shown or transferred to anyone, deleted within seven days if you ask. Your original recording stays yours and I will send you a copy whenever you want it, so you can rebuild elsewhere if you ever leave.' },
 ];
 
@@ -442,7 +449,6 @@ const MANIFESTO = [
   'Umevio uses AI replicas — with the written consent of the person cloned, script approval before anything renders, and platform AI labels wherever a viewer could mistake a replica for a live recording.',
   'We never build synthetic customers, fake testimonials, or anyone’s likeness without their personal consent. If that is what a project needs, we are the wrong studio.',
   'The system I build these in will not render a made-up number. It is a check that runs before anything ships, and a video that breaks it does not go out.',
-  'I take six video clients at most. That is arithmetic rather than a sales tactic. This runs alongside other work, and six is the point where the quality would start to slip.',
 ];
 
 /* ── Page CSS ─────────────────────────────────────────────────────────────── */
@@ -650,6 +656,61 @@ const CSS = `
         .av-fab--away { opacity: 0; transform: translateY(16px); pointer-events: none; }
         .av-fab--book::before { animation: none; }
 
+        /* ── Design pass 2026-12-09 ──
+           The page read as one long brown block. Sections now sit on bands of
+           different value (ink, warm dark, cream, deep rouge) so the scroll has a
+           rhythm. All CSS, no images, no new fonts. */
+        .band { padding-top: ${PAD.normal}; padding-bottom: ${PAD.normal}; }
+        .band--ink { background: ${T.ink}; }
+        .band--rouge { background: radial-gradient(90% 55% at 50% 0%, rgba(217,79,61,.30) 0%, rgba(217,79,61,0) 70%), linear-gradient(180deg, #2B130D 0%, ${T.warmDark} 100%); }
+        .band--paper { background: ${T.paper}; color: ${T.ink}; }
+
+        /* One accent word per heading, the same move as the hero's "once". */
+        .hl { font-style: italic; color: ${T.rouge}; }
+
+        /* Problem cards: a rubber-stamp mark instead of a small icon. */
+        .stamp { display: inline-block; font-family: ${SERIF}; font-size: clamp(30px, 3.4vw, 40px); line-height: 1;
+          color: ${T.rougeLit}; padding: 10px 16px 8px; border-radius: 10px;
+          box-shadow: inset 0 0 0 2px rgba(226,101,79,.75); transform: rotate(-4deg); transform-origin: left center;
+          letter-spacing: .02em; text-transform: uppercase; }
+        .av-card:hover .stamp { transform: rotate(-2deg) scale(1.03); }
+        .stamp { transition: transform .28s ease; }
+
+        /* How it works: a timeline. Horizontal with dots on desktop, vertical
+           line on phones. */
+        .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; position: relative; }
+        .tl::before { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px;
+          background: linear-gradient(180deg, ${T.rouge}, rgba(217,79,61,.15)); }
+        .tl-item { position: relative; padding-left: 66px; }
+        .tl-dot { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: ${RA.pill}px;
+          display: grid; place-items: center; background: ${T.rouge}; color: ${T.paper};
+          font-family: ${SERIF}; font-size: 18px; box-shadow: 0 0 0 6px ${T.paper}, 0 10px 24px rgba(217,79,61,.30); }
+        .tl-chip { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700;
+          color: ${T.rouge}; background: rgba(217,79,61,.10); border-radius: ${RA.pill}px; padding: 6px 12px; margin-bottom: 12px; }
+        @media (min-width: 860px) {
+          .tl { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+          .tl::before { left: 22px; right: 22px; top: 21px; bottom: auto; width: auto; height: 2px;
+            background: linear-gradient(90deg, ${T.rouge}, rgba(217,79,61,.15)); }
+          .tl-item { padding-left: 0; padding-top: 68px; }
+        }
+
+        /* Hero proof line: two real client faces and who they are. */
+        .faces { display: inline-flex; }
+        .face { width: 38px; height: 38px; border-radius: ${RA.pill}px; overflow: hidden; flex-shrink: 0;
+          box-shadow: 0 0 0 2px ${T.warmDark}; background: ${T.ink}; position: relative; }
+        .face + .face { margin-left: -7px; }
+        /* The posters are 9:16 with the face off-centre, so each image is drawn
+           ~2x and offset onto its face (left/top set per face). */
+        .face img { position: absolute; width: 76px; height: 135px; max-width: none; display: block; }
+
+        .num { font-variant-numeric: lining-nums tabular-nums; }
+
+        /* Phones (2026-12-09 mobile pass): headlines break into even lines
+           ("Same face. / Same voice." rather than "Same face. Same / voice."),
+           and the small footer links get a full-size tap area. */
+        main h1, main h2 { text-wrap: balance; }
+        .tap { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+
         /* ── Pricing ──
            Four plans stacked was four phone screens of scrolling before the
            form. On phones it is a swipe row: one card and a peek of the next.
@@ -716,7 +777,7 @@ const Tile = memo(function Tile({
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
       </span>
       <span className="mq-meta">
-        <span style={{ color: T.turmeric, fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', display: 'block' }}>{item.c}</span>
+        <span style={{ color: T.turmeric, fontSize: 12, letterSpacing: '.14em', textTransform: 'uppercase', display: 'block' }}>{item.c}</span>
         <span style={{ color: T.paper, fontSize: FS.sm - 1, lineHeight: 1.3, display: 'block', marginTop: 2 }}>{item.t}</span>
       </span>
     </button>
@@ -758,6 +819,10 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   /* Which price card sent them to the form, and which ad sent them to the page.
      Both ride along in the lead email so a booked call can be traced back. */
   const [plan, setPlan] = useState('');
+  /* What the visitor came for (2026-12-09). Both ads end on "Try 1 reel ·
+     ₹3,999" and "Book a free 30-min call", so the page offers both. A trial
+     request skips the budget question: the ₹3,999 price already filters. */
+  const [want, setWant] = useState<'' | 'trial' | 'monthly' | 'unsure'>('');
   const [utm, setUtm] = useState<Record<string, string>>({});
   const [heroKey, setHeroKey] = useState<'base' | 'k1' | 'k2'>('base');
   const hero = HEROES[samples ? 'base' : heroKey];
@@ -883,7 +948,11 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       setErr('Tell me what you do, so I can come to the call prepared.');
       return;
     }
-    if (!budget) {
+    if (!want) {
+      setErr('Please pick what you want: one trial reel, a monthly plan, or not sure yet.');
+      return;
+    }
+    if (want !== 'trial' && !budget) {
       setErr('Please choose a budget range, so we can tell quickly if this fits.');
       return;
     }
@@ -898,7 +967,9 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name, phone, work, blocker, budget,
+          name, phone, work, blocker,
+          budget: want === 'trial' ? 'trial (not asked)' : budget,
+          want: want === 'trial' ? 'Try 1 reel (₹3,999)' : want === 'monthly' ? 'Monthly plan' : 'Not sure yet',
           plan: plan || 'not chosen',
           ...utm,
           source: '/ai-video',
@@ -967,9 +1038,16 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                 only on /samples, which has no form; on /ai-video WhatsApp is
                 offered after the form is sent, plus one footer link. */}
             <div style={{ display: 'grid', gap: 12, margin: `${SP.xl}px 0 0`, maxWidth: 420 }}>
-              <a id="hero-cta" href="#start" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '17px 30px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 18px 46px rgba(217,79,61,.30)', cursor: 'pointer' }}>
+              <a id="hero-cta" href="#start" onClick={() => { if (!samples) { setWant('unsure'); setPlan(''); } }} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '17px 30px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 18px 46px rgba(217,79,61,.30)', cursor: 'pointer' }}>
                 {client.primaryCTA} {Icon.arrow}
               </a>
+              {/* The ads' end card offers the trial; before 2026-12-09 the page
+                  only did so on a price card halfway down. */}
+              {!samples && (
+                <a href="#start" onClick={() => { setWant('trial'); setPlan('Try one'); }} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: 'transparent', color: T.paper, textDecoration: 'none', padding: '15px 26px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: `inset 0 0 0 1px rgba(92,122,95,.75)`, cursor: 'pointer' }}>
+                  Try 1 reel · ₹3,999
+                </a>
+              )}
               {samples && (
               <div style={{ display: 'flex', gap: 12 }}>
                 <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: 'transparent', color: T.dust, textDecoration: 'none', padding: '13px 18px', borderRadius: RA.pill, fontWeight: 500, fontSize: FS.sm, minHeight: 44, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.22)`, cursor: 'pointer' }}>
@@ -980,6 +1058,22 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                 </a>
               </div>
               )}
+            </div>
+          </Reveal>
+
+          {/* Proof before the first scroll (2026-12-09): two real clients from
+              the wall below, named with the founder's authorisation. The images
+              are the rail's own posters (~15 KB each), so they cost nothing
+              extra once the rail loads. */}
+          <Reveal delay={240}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: SP.lg }}>
+              <span className="faces" aria-hidden>
+                <span className="face">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/ai-video/library/pro-tooth.webp" alt="" width={76} height={135} style={{ left: -30, top: -38 }} /></span>
+                <span className="face">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/images/ai-video/library/mpi-secret.webp" alt="" width={76} height={135} style={{ left: -20, top: -15 }} /></span>
+              </span>
+              <p style={{ margin: 0, fontSize: FS.sm, lineHeight: 1.4, color: T.muted }}>
+                Reels made for <span style={{ color: T.dust }}>a dental clinic</span> and <span style={{ color: T.dust }}>a wealth advisor</span>
+              </p>
             </div>
           </Reveal>
 
@@ -1041,20 +1135,20 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       </div>
 
       {/* ── PROBLEM ────────────────────────────────────────────────────────── */}
-      <section style={{ padding: `${PAD.normal} 20px` }}>
+      <section className="band band--ink av-grain" style={{ paddingLeft: 20, paddingRight: 20, marginBottom: PAD.normal }}>
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
           <Reveal>
             <Eyebrow tone="process">Why it never happens</Eyebrow>
             <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, letterSpacing: '-0.015em', color: T.paper, maxWidth: 720, margin: 0 }}>
-              You already know video works. That was never the problem.
+              You already know video works. That was never the <span className="hl">problem</span>.
             </h2>
           </Reveal>
 
           <div style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', marginTop: SP.xl }}>
             {PROBLEMS.map((p, i) => (
               <Reveal key={i} delay={i * 70}>
-                <div className="av-card" style={{ ...card(), padding: '28px 24px' }}>
-                  <div style={{ color: T.rouge, marginBottom: SP.md }}>{p.icon}</div>
+                <div className="av-card" style={{ ...card(), padding: '30px 26px 28px' }}>
+                  <div style={{ marginBottom: SP.lg }}><span className="stamp" aria-hidden>{p.stamp}</span></div>
                   <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: `0 0 ${SP.sm}px` }}>{p.title}</h3>
                   <p style={{ fontSize: FS.sm, lineHeight: 1.65, color: T.muted, margin: 0 }}>{p.body}</p>
                 </div>
@@ -1062,46 +1156,9 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
             ))}
           </div>
 
-          {/* Ad A02 ("Evenings Back") lands here promising that a DIY avatar tool
-              moves the work rather than removing it. This is where the page
-              answers it, instead of leaving it to one FAQ near the bottom. */}
-          <Reveal delay={120}>
-            <div style={{ marginTop: SP.xl, padding: '28px 24px', borderRadius: RA.lg, borderLeft: `3px solid ${T.rouge}`, background: 'rgba(217,79,61,.07)', boxShadow: 'inset 0 0 0 1px rgba(217,79,61,.18)' }}>
-              <h3 style={{ fontFamily: SERIF, fontSize: FS.lg, lineHeight: 1.2, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Already bought an AI avatar tool?</h3>
-              <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, margin: 0, maxWidth: 680 }}>
-                The tool makes the face. It does not pick the topic, write a script that sounds like you, cut it, caption it, add music or post it. That work does not go away. It moves to your evenings. That work is the part I do.
-              </p>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ── PROOF ──────────────────────────────────────────────────────────── */}
-      <section style={{ padding: `0 20px ${PAD.normal}` }}>
-        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-          <div className="split av-grain" style={{ background: `linear-gradient(150deg, rgba(217,79,61,.14), rgba(28,18,8,0) 55%), ${T.ink}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.07), 0 30px 70px rgba(0,0,0,.28)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 56px)' }}>
-            <div className="split-copy">
-            <Reveal>
-              <Eyebrow tone="proof">Don&rsquo;t take my word for it</Eyebrow>
-              <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(30px, 5vw, 48px)', lineHeight: 1.12, color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 620 }}>
-                &ldquo;But AI videos look fake.&rdquo;
-              </h2>
-              <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, maxWidth: 560, margin: 0 }}>
-                Mostly true, of raw output. So here is the raw render on the left and what I deliver on the right. Same recording, same script, nothing re-shot. Turn the sound on, because half the difference is audio.
-              </p>
-            </Reveal>
-            </div>
-            <Reveal delay={80}>
-              <video
-                className="split-media"
-                src={`${V}/d2-beforeafter.mp4`}
-                poster="/images/ai-video/d2-poster.webp"
-                controls playsInline preload="none"
-                aria-label="Split screen comparing the raw AI render with the finished, edited video"
-                style={{ display: 'block', borderRadius: 20, background: T.ink, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.12)` }}
-              />
-            </Reveal>
-          </div>
+          {/* The "Already bought an AI avatar tool?" box was removed 2026-12-09:
+              it answered the September A02 ad, which never ran, and neither
+              current ad (K1, K2) targets DIY tool buyers. */}
         </div>
       </section>
 
@@ -1113,7 +1170,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
             {/* The one deliberately oversized statement on the page. Previously
                 every h2 was clamp(30–52) and nothing was the anchor moment. */}
             <h2 id="wall-h" style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 7.4vw, 76px)', lineHeight: 1.04, letterSpacing: '-0.022em', color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 860 }}>
-              This is what a month looks like.
+              This is what a <span className="hl">month</span> looks like.
             </h2>
             <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: `0 0 ${SP.xl}px`, maxWidth: 540 }}>
               All of this is real client work. Drag or scroll the strip, then tap any one to watch it. Every video here came out of a single recording session with that person.
@@ -1166,38 +1223,71 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         </div>
       </section>
 
-      {/* ── HOW ────────────────────────────────────────────────────────────── */}
+      {/* ── PROOF ──────────────────────────────────────────────────────────── */}
       <section style={{ padding: `0 20px ${PAD.normal}` }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+          <div className="split av-grain" style={{ background: `linear-gradient(150deg, rgba(217,79,61,.14), rgba(28,18,8,0) 55%), ${T.ink}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.07), 0 30px 70px rgba(0,0,0,.28)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 56px)' }}>
+            <div className="split-copy">
+            <Reveal>
+              <Eyebrow tone="proof">Don&rsquo;t take my word for it</Eyebrow>
+              <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(30px, 5vw, 48px)', lineHeight: 1.12, color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 620 }}>
+                &ldquo;But AI videos look fake.&rdquo;
+              </h2>
+              <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, maxWidth: 560, margin: 0 }}>
+                Mostly true, of raw output. So here is the raw render on the left and what I deliver on the right. Same recording, same script, nothing re-shot. Turn the sound on, because half the difference is audio.
+              </p>
+            </Reveal>
+            </div>
+            <Reveal delay={80}>
+              <video
+                className="split-media"
+                src={`${V}/d2-beforeafter.mp4`}
+                poster="/images/ai-video/d2-poster.webp"
+                controls playsInline preload="none"
+                aria-label="Split screen comparing the raw AI render with the finished, edited video"
+                style={{ display: 'block', borderRadius: 20, background: T.ink, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.12)` }}
+              />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW ────────────────────────────────────────────────────────────── */}
+      {/* Cream band since the 2026-12-09 design pass: the process is the one
+          calm, light moment between the proof and the prices. */}
+      <section className="band band--paper av-grain av-grain--paper" style={{ paddingLeft: 20, paddingRight: 20 }}>
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
           <Reveal>
             <Eyebrow tone="process">How it works</Eyebrow>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, color: T.paper, margin: `0 0 ${SP.xl}px`, maxWidth: 640 }}>
-              Fifteen minutes of your time. Once.
+            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, letterSpacing: '-0.015em', color: T.ink, margin: `0 0 ${SP.xxl}px`, maxWidth: 640 }}>
+              Fifteen minutes of your time. <span className="hl">Once.</span>
             </h2>
           </Reveal>
-          <div style={{ display: 'grid', gap: 20, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+          <ol className="tl">
             {STEPS.map((s, i) => (
-              <Reveal key={i} delay={i * 90}>
-                <div style={{ position: 'relative', paddingTop: 30 }}>
-                  <div aria-hidden className="rail" style={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
-                  <span style={{ fontFamily: SERIF, fontSize: FS.xl, color: 'rgba(240,233,223,.16)', lineHeight: 1 }}>{s.n}</span>
-                  <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: `14px 0 ${SP.sm}px` }}>{s.t}</h3>
-                  <p style={{ fontSize: FS.sm, lineHeight: 1.68, color: T.muted, margin: 0 }}>{s.d}</p>
-                </div>
-              </Reveal>
+              <li key={i} className="tl-item">
+                {/* Outside Reveal: its transform would otherwise become the dot's
+                    containing block and pull it off the line. */}
+                <span className="tl-dot" aria-hidden>{s.n}</span>
+                <Reveal delay={i * 90}>
+                  <span className="tl-chip">{s.chip}</span>
+                  <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.ink, margin: `0 0 ${SP.sm}px` }}>{s.t}</h3>
+                  <p style={{ fontSize: FS.sm, lineHeight: 1.68, color: T.inkMuted, margin: 0, maxWidth: 340 }}>{s.d}</p>
+                </Reveal>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* ── PRICING ────────────────────────────────────────────────────────── */}
       {!samples && (
-      <section style={{ padding: `0 20px ${PAD.normal}` }}>
+      <section className="band band--rouge av-grain" style={{ paddingLeft: 20, paddingRight: 20, marginBottom: PAD.normal }}>
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
           <Reveal>
-            <Eyebrow tone="process">What it costs</Eyebrow>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, color: T.paper, margin: `0 0 ${SP.sm}px` }}>
-              No setup fee. No lock-in.
+            <Eyebrow tone="proof">What it costs</Eyebrow>
+            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, letterSpacing: '-0.015em', color: T.paper, margin: `0 0 ${SP.sm}px` }}>
+              No setup fee. No <span className="hl" style={{ color: T.turmeric }}>lock-in</span>.
             </h2>
             <p style={{ fontSize: FS.base, color: T.muted, margin: `0 0 ${SP.xl}px`, maxWidth: 560 }}>Billed monthly in advance. Cancel any month and I hand your recording back. <span style={{ color: T.dust, fontWeight: 600 }}>I take six video clients at most.</span></p>
           </Reveal>
@@ -1221,7 +1311,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                     <span style={{ alignSelf: 'flex-start', fontSize: FS.xs - 1, letterSpacing: '.16em', textTransform: 'uppercase', color: T.sage, boxShadow: `inset 0 0 0 1px rgba(92,122,95,.5)`, borderRadius: RA.pill, padding: '6px 13px', fontWeight: 700, marginBottom: 18 }}>Start here, risk-free</span>
                   )}
                   <p style={{ fontSize: FS.xs, letterSpacing: '.16em', textTransform: 'uppercase', color: T.muted, margin: `0 0 ${SP.sm}px` }}>{t.name}</p>
-                  <p style={{ fontFamily: SERIF, fontSize: FS.xl + 8, lineHeight: 1, color: T.paper, margin: 0 }}>{t.price}</p>
+                  <p className="num" style={{ fontFamily: SERIF, fontSize: FS.xl + 8, lineHeight: 1, color: T.paper, margin: 0 }}>{t.price}</p>
                   <p style={{ fontSize: FS.sm, color: T.dim, margin: `8px 0 ${t.was ? SP.sm : SP.lg}px` }}>{t.note}</p>
                   {/* "First month ₹14,875" was a raw number in a bullet, doing no
                       work. Shown against the struck standard price it reads as
@@ -1240,12 +1330,14 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                       </li>
                     ))}
                   </ul>
-                  <a href="#start" onClick={() => setPlan(t.name)} className="av-btn" style={{
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 44,
+                  <a href="#start" onClick={() => { setPlan(t.name); setWant(t.risk ? 'trial' : 'monthly'); }} className="av-btn" style={{
+                    /* Full card width, one line (2026-12-09): "Book a call about this
+                       plan" wrapped to two lines and left the pills uneven. */
+                    display: 'flex', width: '100%', boxSizing: 'border-box', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 50,
                     background: t.hot ? T.rouge : 'transparent', color: t.hot ? T.paper : T.dust,
-                    boxShadow: t.hot ? 'inset 0 1px 0 rgba(255,255,255,.18)' : `inset 0 0 0 1px rgba(240,233,223,.24)`,
-                    textDecoration: 'none', padding: '14px 22px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, cursor: 'pointer',
-                  }}>Book a call about this plan {Icon.arrow}</a>
+                    boxShadow: t.hot ? 'inset 0 1px 0 rgba(255,255,255,.18), 0 12px 30px rgba(217,79,61,.22)' : t.risk ? `inset 0 0 0 1px rgba(92,122,95,.7)` : `inset 0 0 0 1px rgba(240,233,223,.24)`,
+                    textDecoration: 'none', padding: '14px 20px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', cursor: 'pointer',
+                  }}>{t.risk ? 'Get my trial reel' : 'Book a call'} {Icon.arrow}</a>
                 </div>
               </Reveal>
             ))}
@@ -1253,6 +1345,98 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         </div>
       </section>
       )}
+
+      {/* ── FORM ───────────────────────────────────────────────────────────── */}
+      <section id="start" style={{ padding: `0 20px ${PAD.wide}`, scrollMarginTop: 20 }}>
+        <div style={{ maxWidth: 620, margin: '0 auto' }}>
+          <div className="av-grain" style={{ background: `linear-gradient(170deg, rgba(217,79,61,.16), rgba(28,18,8,0) 46%), ${T.surface}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.09), 0 34px 80px rgba(0,0,0,.34)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 46px)' }}>
+            {samples ? (
+              /* Leads on /samples already have a quote, so no form: just the two
+                 ways to reach the founder directly. */
+              <div style={{ textAlign: 'center' }}>
+                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 4.4vw, 40px)', lineHeight: 1.14, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Want this with your face?</h2>
+                <p style={{ fontSize: FS.base, lineHeight: 1.62, color: T.muted, margin: `0 0 ${SP.lg}px` }}>Message me and we&rsquo;ll set up a 30-minute call. You&rsquo;ll talk to {client.founder.name}, the person who makes the videos.</p>
+                <div style={{ display: 'grid', gap: 12, maxWidth: 360, margin: '0 auto' }}>
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 52, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 28px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>{Icon.whatsapp} WhatsApp me</a>
+                  <a href={`mailto:${client.email}`} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48, background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', padding: '14px 24px', borderRadius: RA.pill, fontWeight: 500, cursor: 'pointer' }}>{client.email}</a>
+                </div>
+              </div>
+            ) : sent ? (
+              <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                <div style={{ color: T.sage, marginBottom: SP.md, display: 'flex', justifyContent: 'center' }}>{Icon.check}</div>
+                <h2 style={{ fontFamily: SERIF, fontSize: FS.lg + 4, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Got it.</h2>
+                <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, margin: `0 0 ${SP.lg}px` }}>I&rsquo;ll message you personally, usually within a few hours, during working hours ({client.hours}).</p>
+                <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', padding: '14px 24px', borderRadius: RA.pill, fontWeight: 500, cursor: 'pointer' }}>{Icon.whatsapp} Want to chat now? WhatsApp me</a>
+              </div>
+            ) : (
+              <>
+                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 4.4vw, 40px)', lineHeight: 1.14, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Tell me what you do.</h2>
+                <p style={{ fontSize: FS.base, lineHeight: 1.62, color: T.muted, margin: `0 0 ${SP.lg}px` }}>
+                  {want === 'trial'
+                    ? <>I&rsquo;ll WhatsApp you to set up your one trial reel. If it isn&rsquo;t a fit, I&rsquo;ll say so.</>
+                    : <>Thirty minutes, free, no pitch deck. If it isn&rsquo;t a fit I&rsquo;ll say so on the call.</>}
+                </p>
+                <p style={{ fontSize: FS.sm, lineHeight: 1.6, color: T.dust, margin: `0 0 ${SP.lg}px` }}>You&rsquo;ll talk to {client.founder.name}, the person who makes the videos. Not a salesperson.</p>
+                {plan && want === 'monthly' && (
+                  <p style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: FS.sm, color: T.dust, background: 'rgba(232,168,56,.10)', boxShadow: 'inset 0 0 0 1px rgba(232,168,56,.32)', borderRadius: RA.pill, padding: '7px 8px 7px 15px', margin: `0 0 ${SP.lg}px` }}>
+                    About: <strong style={{ color: T.paper, fontWeight: 600 }}>{plan}</strong>
+                    <button type="button" onClick={() => setPlan('')} aria-label="Clear the chosen plan" style={{ background: 'transparent', border: 'none', color: T.muted, fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: '0 6px', minHeight: 28 }}>×</button>
+                  </p>
+                )}
+                {/* 2026-11-22: "What do you do?" and budget are REQUIRED again. The
+                    campaign now optimises for serious buyers who can pay, not
+                    lead volume, and these two answers are the cheapest filter
+                    there is (founder decision, fresh Meta workflow 1f). Only the
+                    "what stopped you" question stays optional. */}
+                <form onSubmit={submit} style={{ display: 'grid', gap: SP.md }} noValidate>
+                  <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+                    <legend style={{ fontSize: FS.sm, fontWeight: 600, color: T.dust, marginBottom: 8, padding: 0 }}>What do you want?</legend>
+                    {([
+                      ['trial', 'Try 1 reel · ₹3,999'],
+                      ['monthly', 'A monthly plan'],
+                      ['unsure', 'Not sure yet, let’s talk'],
+                    ] as const).map(([v, label]) => (
+                      <label key={v} className="av-choice" style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 48, padding: '12px 16px', borderRadius: RA.sm, cursor: 'pointer', background: want === v ? 'rgba(217,79,61,.12)' : 'rgba(20,16,16,.6)', boxShadow: want === v ? 'inset 0 0 0 1px rgba(217,79,61,.6)' : 'inset 0 0 0 1px rgba(240,233,223,.16)', color: T.dust, fontSize: FS.base }}>
+                        <input type="radio" name="want" value={v} checked={want === v} onChange={() => setWant(v)} style={{ accentColor: T.rouge, width: 18, height: 18, margin: 0 }} />
+                        {label}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <Field label="Your name" htmlFor="f-name">
+                    <input id="f-name" className="av-in" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Priya Nair" style={inputStyle} />
+                  </Field>
+                  <Field label="WhatsApp number" htmlFor="f-phone">
+                    <input id="f-phone" className="av-in" required inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" style={inputStyle} />
+                  </Field>
+                  <Field label="What do you do?" htmlFor="f-work">
+                    <input id="f-work" className="av-in" required value={work} onChange={(e) => setWork(e.target.value)} placeholder="e.g. career coach for mid-career switchers" style={inputStyle} />
+                  </Field>
+                  <Field label="What's stopped you posting video so far?" htmlFor="f-blocker" optional>
+                    <textarea id="f-blocker" className="av-in" rows={3} value={blocker} onChange={(e) => setBlocker(e.target.value)} placeholder="Be honest, this is the useful bit" style={{ ...inputStyle, resize: 'vertical' }} />
+                  </Field>
+                  {want !== 'trial' && (
+                  <Field label="Monthly budget, if it works out" htmlFor="f-budget">
+                    <select id="f-budget" className="av-select" required value={budget} onChange={(e) => setBudget(e.target.value)} style={inputStyle}>
+                      <option value="">Choose one</option>
+                      <option value="lt12">Under ₹12,000 a month</option>
+                      <option value="12-25">₹12,000 – ₹25,000 a month</option>
+                      <option value="25plus">₹25,000+ a month</option>
+                    </select>
+                  </Field>
+                  )}
+
+                  {err && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>{err}</p>}
+
+                  <button type="submit" disabled={sending} className="av-btn" style={{ minHeight: 52, background: sending ? T.dim : T.rouge, color: T.paper, border: 'none', borderRadius: RA.pill, padding: '16px 28px', fontSize: FS.base, fontWeight: 600, fontFamily: 'inherit', cursor: sending ? 'wait' : 'pointer', marginTop: 4, boxShadow: sending ? 'none' : 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)' }}>
+                    {sending ? 'Sending…' : want === 'trial' ? 'Request my trial reel' : client.primaryCTA}
+                  </button>
+                  <p style={{ fontSize: FS.sm, lineHeight: 1.55, color: T.muted, margin: 0, textAlign: 'center' }}>I reply on WhatsApp within a few hours, {client.hours}.</p>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* ── MANIFESTO — the cream inversion ────────────────────────────────────
           The page ran #1C1208 → #141010 → #2A1F12 top to bottom: three values
@@ -1266,7 +1450,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
           <Reveal>
             <Eyebrow tone="ethics" onPaper>The part most people leave out</Eyebrow>
             <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.6vw, 60px)', lineHeight: 1.08, letterSpacing: '-0.02em', color: T.ink, margin: `0 0 ${SP.xl}px`, maxWidth: 720 }}>
-              Here is what I will not do.
+              Here is what I will <span className="hl">not</span> do.
             </h2>
             <div style={{ display: 'grid', gap: SP.lg, maxWidth: 760 }}>
               {MANIFESTO.map((p, i) => (
@@ -1292,7 +1476,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       <section style={{ padding: `0 20px ${PAD.normal}` }}>
         <div style={{ maxWidth: 820, margin: '0 auto' }}>
           <Reveal>
-            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 48px)', lineHeight: 1.1, color: T.paper, margin: `0 0 ${SP.xl}px` }}>Questions people actually ask</h2>
+            <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 48px)', lineHeight: 1.1, color: T.paper, margin: `0 0 ${SP.xl}px` }}>Questions people <span className="hl">actually</span> ask</h2>
           </Reveal>
           <div style={{ display: 'grid', gap: 12 }}>
             {faqs.map((f, i) => {
@@ -1323,79 +1507,6 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         </div>
       </section>
 
-      {/* ── FORM ───────────────────────────────────────────────────────────── */}
-      <section id="start" style={{ padding: `0 20px ${PAD.wide}`, scrollMarginTop: 20 }}>
-        <div style={{ maxWidth: 620, margin: '0 auto' }}>
-          <div className="av-grain" style={{ background: `linear-gradient(170deg, rgba(217,79,61,.16), rgba(28,18,8,0) 46%), ${T.surface}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.09), 0 34px 80px rgba(0,0,0,.34)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 46px)' }}>
-            {samples ? (
-              /* Leads on /samples already have a quote, so no form: just the two
-                 ways to reach the founder directly. */
-              <div style={{ textAlign: 'center' }}>
-                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 4.4vw, 40px)', lineHeight: 1.14, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Want this with your face?</h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.62, color: T.muted, margin: `0 0 ${SP.lg}px` }}>Message me and we&rsquo;ll set up a 30-minute call. You&rsquo;ll talk to {client.founder.name}, the person who makes the videos.</p>
-                <div style={{ display: 'grid', gap: 12, maxWidth: 360, margin: '0 auto' }}>
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 52, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 28px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>{Icon.whatsapp} WhatsApp me</a>
-                  <a href={`mailto:${client.email}`} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 48, background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', padding: '14px 24px', borderRadius: RA.pill, fontWeight: 500, cursor: 'pointer' }}>{client.email}</a>
-                </div>
-              </div>
-            ) : sent ? (
-              <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                <div style={{ color: T.sage, marginBottom: SP.md, display: 'flex', justifyContent: 'center' }}>{Icon.check}</div>
-                <h2 style={{ fontFamily: SERIF, fontSize: FS.lg + 4, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Got it.</h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, margin: `0 0 ${SP.lg}px` }}>I&rsquo;ll message you personally, usually within a few hours, during working hours ({client.hours}).</p>
-                <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', padding: '14px 24px', borderRadius: RA.pill, fontWeight: 500, cursor: 'pointer' }}>{Icon.whatsapp} Want to chat now? WhatsApp me</a>
-              </div>
-            ) : (
-              <>
-                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(28px, 4.4vw, 40px)', lineHeight: 1.14, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Tell me what you do.</h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.62, color: T.muted, margin: `0 0 ${SP.lg}px` }}>Thirty minutes, free, no pitch deck. If it isn&rsquo;t a fit I&rsquo;ll say so on the call.</p>
-                <p style={{ fontSize: FS.sm, lineHeight: 1.6, color: T.dust, margin: `0 0 ${SP.lg}px` }}>You&rsquo;ll talk to {client.founder.name}, the person who makes the videos. Not a salesperson.</p>
-                {plan && (
-                  <p style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontSize: FS.sm, color: T.dust, background: 'rgba(232,168,56,.10)', boxShadow: 'inset 0 0 0 1px rgba(232,168,56,.32)', borderRadius: RA.pill, padding: '7px 8px 7px 15px', margin: `0 0 ${SP.lg}px` }}>
-                    About: <strong style={{ color: T.paper, fontWeight: 600 }}>{plan}</strong>
-                    <button type="button" onClick={() => setPlan('')} aria-label="Clear the chosen plan" style={{ background: 'transparent', border: 'none', color: T.muted, fontSize: 18, lineHeight: 1, cursor: 'pointer', padding: '0 6px', minHeight: 28 }}>×</button>
-                  </p>
-                )}
-                {/* 2026-11-22: "What do you do?" and budget are REQUIRED again. The
-                    campaign now optimises for serious buyers who can pay, not
-                    lead volume, and these two answers are the cheapest filter
-                    there is (founder decision, fresh Meta workflow 1f). Only the
-                    "what stopped you" question stays optional. */}
-                <form onSubmit={submit} style={{ display: 'grid', gap: SP.md }} noValidate>
-                  <Field label="Your name" htmlFor="f-name">
-                    <input id="f-name" className="av-in" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Priya Nair" style={inputStyle} />
-                  </Field>
-                  <Field label="WhatsApp number" htmlFor="f-phone">
-                    <input id="f-phone" className="av-in" required inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" style={inputStyle} />
-                  </Field>
-                  <Field label="What do you do?" htmlFor="f-work">
-                    <input id="f-work" className="av-in" required value={work} onChange={(e) => setWork(e.target.value)} placeholder="e.g. career coach for mid-career switchers" style={inputStyle} />
-                  </Field>
-                  <Field label="What's stopped you posting video so far?" htmlFor="f-blocker" optional>
-                    <textarea id="f-blocker" className="av-in" rows={3} value={blocker} onChange={(e) => setBlocker(e.target.value)} placeholder="Be honest, this is the useful bit" style={{ ...inputStyle, resize: 'vertical' }} />
-                  </Field>
-                  <Field label="Budget comfort" htmlFor="f-budget">
-                    <select id="f-budget" className="av-select" required value={budget} onChange={(e) => setBudget(e.target.value)} style={inputStyle}>
-                      <option value="">Choose one</option>
-                      <option value="lt12">Under ₹12,000 a month</option>
-                      <option value="12-25">₹12,000 – ₹25,000 a month</option>
-                      <option value="25plus">₹25,000+ a month</option>
-                    </select>
-                  </Field>
-
-                  {err && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>{err}</p>}
-
-                  <button type="submit" disabled={sending} className="av-btn" style={{ minHeight: 52, background: sending ? T.dim : T.rouge, color: T.paper, border: 'none', borderRadius: RA.pill, padding: '16px 28px', fontSize: FS.base, fontWeight: 600, fontFamily: 'inherit', cursor: sending ? 'wait' : 'pointer', marginTop: 4, boxShadow: sending ? 'none' : 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)' }}>
-                    {sending ? 'Sending…' : client.primaryCTA}
-                  </button>
-                  <p style={{ fontSize: FS.sm, lineHeight: 1.55, color: T.muted, margin: 0, textAlign: 'center' }}>I reply on WhatsApp within a few hours, {client.hours}.</p>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
       {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
       <footer style={{ boxShadow: `inset 0 1px 0 rgba(240,233,223,.09)`, padding: '34px 20px 40px', textAlign: 'center' }}>
         <p style={{ fontFamily: SERIF, fontSize: FS.lg - 4, color: T.paper, margin: `0 0 ${SP.xs}px` }}>
@@ -1406,11 +1517,11 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         {!samples && (
           <p style={{ fontSize: FS.sm, color: T.dim, margin: `${SP.sm}px 0 0` }}>
             Questions before booking?{' '}
-            <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" style={{ color: T.muted, textDecoration: 'underline', textUnderlineOffset: 3 }}>WhatsApp me</a>
+            <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" className="tap" style={{ color: T.muted, textDecoration: 'underline', textUnderlineOffset: 3 }}>WhatsApp me</a>
           </p>
         )}
         <p style={{ fontSize: FS.sm, margin: `${SP.sm}px 0 0` }}>
-          <a href="/ai-video/privacy" style={{ color: T.muted, textDecoration: 'underline', textUnderlineOffset: 3 }}>Privacy policy</a>
+          <a href="/ai-video/privacy" className="tap" style={{ color: T.muted, textDecoration: 'underline', textUnderlineOffset: 3 }}>Privacy policy</a>
         </p>
       </footer>
 
@@ -1477,7 +1588,12 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         {samples && (
         <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" aria-label={`${client.secondaryCTA} — opens WhatsApp`} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: '0 0 52px', minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', borderRadius: RA.pill, cursor: 'pointer' }}>{Icon.whatsapp}</a>
         )}
-        <a href="#start" tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: 1, minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: T.rouge, color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, cursor: 'pointer' }}>{client.primaryCTA} {Icon.arrow}</a>
+        {/* Both ad offers in the thumb zone (2026-12-09): the trial next to the
+            call, each pre-selecting its answer in the form. */}
+        {!samples && (
+          <a href="#start" onClick={() => { setWant('trial'); setPlan('Try one'); }} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: '0 0 auto', minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 16px', background: 'transparent', color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', boxShadow: `inset 0 0 0 1px rgba(92,122,95,.8)`, cursor: 'pointer' }}>Try 1 · <span className="num">&nbsp;₹3,999</span></a>
+        )}
+        <a href="#start" onClick={() => { if (!samples) { setWant('unsure'); setPlan(''); } }} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: 1, minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: T.rouge, color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', cursor: 'pointer' }}>{samples ? client.primaryCTA : 'Book a free call'} {Icon.arrow}</a>
       </div>
     </main>
   );
