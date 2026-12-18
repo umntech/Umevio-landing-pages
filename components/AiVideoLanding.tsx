@@ -422,7 +422,9 @@ const FAQS = [
 /* The work wall. Every item is a real delivered piece — nothing here is a mockup.
    Client names appear with the founder's authorisation (2026-08-12); he owns those
    relationships and confirmed he would speak to them directly. */
-const LIBRARY = [
+type Clip = { s: string; v: string; p: string; c: string; t: string; wide?: boolean };
+
+const LIBRARY: Clip[] = [
   { s: 'd1', v: `${V}/d1-hero.mp4`, p: '/images/ai-video/d1-poster.webp', c: 'Umevio', t: 'One recording, every reel' },
   { s: 'pro-refine', v: `${V}/pro-refine.mp4`, p: '/images/ai-video/library/pro-refine.webp', c: 'Proalign', t: "When teeth don't follow the plan" },
   { s: 'mpi-secret', v: `${V}/mpi-secret.mp4`, p: '/images/ai-video/library/mpi-secret.webp', c: 'MPI Invest', t: 'A secret in investing' },
@@ -444,6 +446,35 @@ const LIBRARY = [
    same work twice. The rail alone shows every piece at full size and keeps the
    section to a single gesture. */
 const WALL_MARQUEE = LIBRARY;
+
+/* /samples only (2026-12-18): the same work sorted by kind of business, so a
+   lead finds videos that look like theirs; our own two live ads (K1, K2, the
+   no-price cuts); and fully AI-made film ads at the end. */
+const L = (s: string) => LIBRARY.find((x) => x.s === s)!;
+const OUR_ADS: Clip[] = [
+  { s: 'ad-k1', v: `${V}/ad-k1.mp4`, p: '/images/ai-video/library/ad-k1.webp', c: 'Ad 1 · Live now', t: 'By the time it is edited, the news is old' },
+  { s: 'ad-k2', v: `${V}/ad-k2.mp4`, p: '/images/ai-video/library/ad-k2.webp', c: 'Ad 2 · Live now', t: 'Real 2021 vs AI twin 2026' },
+];
+const SAMPLE_CATS: { id: string; label: string; line: string; items: Clip[] }[] = [
+  { id: 'finance', label: 'Founders & Finance', line: 'A founder explains, every week, without a single shoot.', items: LIBRARY.filter((x) => x.c === 'MPI Invest') },
+  { id: 'doctors', label: 'Doctors & Clinics', line: 'Patient questions, answered by the doctor, in their own voice.', items: LIBRARY.filter((x) => x.c === 'Proalign') },
+  { id: 'marketing', label: 'Marketing', line: 'I run my own agency on my own AI twin. Every one of these is me.', items: [
+    L('d1'),
+    { s: 'umv-pitch', v: `${V}/umv-pitch.mp4`, p: '/images/ai-video/library/umv-pitch.webp', c: 'Umevio', t: 'Rendered, not filmed' },
+    L('d2'),
+  ] },
+];
+const VIDEO_ADS: Clip[] = [
+  { s: 'va-proalign', v: `${V}/va-proalign.mp4`, p: '/images/ai-video/library/va-proalign.webp', c: 'Proalign', t: 'The mirror', wide: true },
+  { s: 'va-ember', v: `${V}/va-ember.mp4`, p: '/images/ai-video/library/va-ember.webp', c: 'Ember', t: 'Made to be taken slowly' },
+  { s: 'va-irul', v: `${V}/va-irul.mp4`, p: '/images/ai-video/library/va-irul.webp', c: 'Irul', t: 'Say it in the dark' },
+  { s: 'va-bloom', v: `${V}/va-bloom.mp4`, p: '/images/ai-video/library/va-bloom.webp', c: 'Bloom', t: 'Every day' },
+];
+const JUMPS = [
+  { id: 'our-ads', label: 'Our ads' },
+  ...SAMPLE_CATS.map((c) => ({ id: `cat-${c.id}`, label: c.label })),
+  { id: 'video-ads', label: 'AI video ads' },
+];
 
 const MANIFESTO = [
   'Umevio uses AI replicas — with the written consent of the person cloned, script approval before anything renders, and platform AI labels wherever a viewer could mistake a replica for a live recording.',
@@ -546,6 +577,24 @@ const CSS = `
         .mq-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 13px 12px; text-align: left; z-index: 3;
           background: linear-gradient(180deg, rgba(20,16,16,0) 0%, rgba(20,16,16,.78) 38%, rgba(20,16,16,.97) 72%); }
         @media (min-width: 768px) { .mq-tile { width: 268px; } }
+        /* /samples category rows: plain swipe rows, no drift. */
+        .cat-row { display: flex; align-items: center; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain;
+          scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 20px 10px; }
+        .cat-row::-webkit-scrollbar { display: none; }
+        .cat-row .mq-tile { scroll-snap-align: start; }
+        .cat-row { scroll-padding-inline: 20px; }
+        @media (min-width: 1160px) { .cat-row { padding-left: calc((100% - 1080px) / 2); padding-right: calc((100% - 1080px) / 2); scroll-padding-inline: calc((100% - 1080px) / 2); } }
+        .mq-tile.mq-tile--wide { aspect-ratio: 16 / 9; width: min(658px, 86vw); }
+        @media (min-width: 768px) { .mq-tile.mq-tile--wide { width: min(847px, 86vw); } }
+        .ads-pair { display: flex; gap: 14px; justify-content: center; }
+        .ads-pair .mq-tile { width: min(300px, calc(50vw - 27px)); }
+        .jump { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 18px 20px; justify-content: flex-start; }
+        .jump::-webkit-scrollbar { display: none; }
+        @media (min-width: 768px) { .jump { justify-content: center; flex-wrap: wrap; } }
+        .jump a { flex: 0 0 auto; padding: 10px 16px; border-radius: ${RA.pill}px; font-size: 14px; color: ${T.paper}; text-decoration: none;
+          box-shadow: inset 0 0 0 1px rgba(240,233,223,.22); transition: background-color .2s ease; }
+        .jump a:hover { background: ${T.rouge}; }
+        .player-box.player-box--wide { max-width: min(960px, calc((100vh - 150px) * 1.7778)); }
 
         /* ── Two-column on desktop ──
            A 9:16 video in a full-width column leaves a huge void beside it on a
@@ -743,11 +792,11 @@ const CSS = `
 const Tile = memo(function Tile({
   item, k, active, canHover, onOpen, onHover, onLeave,
 }: {
-  item: (typeof LIBRARY)[number];
+  item: Clip;
   k: string;
   active: boolean;
   canHover: boolean;
-  onOpen: (item: (typeof LIBRARY)[number]) => void;
+  onOpen: (item: Clip) => void;
   onHover: (k: string) => void;
   onLeave: (k: string) => void;
 }) {
@@ -759,7 +808,7 @@ const Tile = memo(function Tile({
       onFocus={() => { if (canHover) onHover(k); }}
       onBlur={() => onLeave(k)}
       aria-label={`Play: ${item.c} — ${item.t}`}
-      className="mq-tile"
+      className={item.wide ? 'mq-tile mq-tile--wide' : 'mq-tile'}
       data-preview={active ? 'true' : 'false'}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -794,7 +843,7 @@ const Tile = memo(function Tile({
 export default function AiVideoLanding({ samples = false }: { samples?: boolean } = {}) {
   const faqs = samples ? FAQS.filter((f) => !/₹|setup fee/i.test(f.a)) : FAQS;
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [playing, setPlaying] = useState<(typeof LIBRARY)[number] | null>(null);
+  const [playing, setPlaying] = useState<Clip | null>(null);
   const [heroOn, setHeroOn] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [canHover, setCanHover] = useState(false);
@@ -803,7 +852,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   /* Stable identities, so the memoised tiles are not invalidated on every
      parent render. openTile still honours the drag guard: a drag that happens
      to finish over a tile must not also open that tile. */
-  const openTile = useCallback((item: (typeof LIBRARY)[number]) => {
+  const openTile = useCallback((item: Clip) => {
     if (!rail.movedRef.current) setPlaying(item);
   }, [rail.movedRef]);
   const hoverTile = useCallback((k: string) => setPreview(k), []);
@@ -986,6 +1035,37 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
     }
   }
 
+  /* Raw vs finished: after the wall on /ai-video, right after our ads on /samples. */
+  const proofSection = (
+      <section style={{ padding: `0 20px ${PAD.normal}` }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+          <div className="split av-grain" style={{ background: `linear-gradient(150deg, rgba(217,79,61,.14), rgba(28,18,8,0) 55%), ${T.ink}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.07), 0 30px 70px rgba(0,0,0,.28)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 56px)' }}>
+            <div className="split-copy">
+            <Reveal>
+              <Eyebrow tone="proof">Don&rsquo;t take my word for it</Eyebrow>
+              <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(30px, 5vw, 48px)', lineHeight: 1.12, color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 620 }}>
+                &ldquo;But AI videos look fake.&rdquo;
+              </h2>
+              <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, maxWidth: 560, margin: 0 }}>
+                Mostly true, of raw output. So here is the raw render on the left and what I deliver on the right. Same recording, same script, nothing re-shot. Turn the sound on, because half the difference is audio.
+              </p>
+            </Reveal>
+            </div>
+            <Reveal delay={80}>
+              <video
+                className="split-media"
+                src={`${V}/d2-beforeafter.mp4`}
+                poster="/images/ai-video/d2-poster.webp"
+                controls playsInline preload="none"
+                aria-label="Split screen comparing the raw AI render with the finished, edited video"
+                style={{ display: 'block', borderRadius: 20, background: T.ink, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.12)` }}
+              />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+  );
+
   return (
     <main style={{ background: T.warmDark, color: T.dust, minHeight: '100vh', overflowX: 'hidden' }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
@@ -1134,6 +1214,86 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         </div>
       </div>
 
+      {samples && (
+        <>
+          <nav className="jump" aria-label="Jump to a kind of video">
+            {JUMPS.map((j) => <a key={j.id} href={`#${j.id}`}>{j.label}</a>)}
+          </nav>
+
+          {/* ── OUR ADS ── */}
+          <section id="our-ads" style={{ padding: `${PAD.tight} 20px ${PAD.normal}`, scrollMarginTop: 10 }}>
+            <div style={{ maxWidth: 1120, margin: '0 auto', textAlign: 'center' }}>
+              <Reveal>
+                <Eyebrow tone="proof">Our own ads</Eyebrow>
+                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, letterSpacing: '-0.015em', color: T.paper, margin: `0 auto ${SP.sm}px`, maxWidth: 760 }}>
+                  We sell this with it. <span className="hl">Live on Meta now.</span>
+                </h2>
+                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: `0 auto ${SP.xl}px`, maxWidth: 560 }}>
+                  Both ads are my AI twin, made the same way your videos would be. Tap one to watch it with sound.
+                </p>
+              </Reveal>
+              <div className="ads-pair">
+              {OUR_ADS.map((item) => {
+                const k = `ad-${item.s}`;
+                return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
+              })}
+              </div>
+            </div>
+          </section>
+
+          {proofSection}
+
+          {/* ── WORK BY KIND OF BUSINESS ── */}
+          <section style={{ padding: `0 0 ${PAD.normal}` }} aria-labelledby="cats-h">
+            <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
+              <Reveal>
+                <Eyebrow tone="proof">The output</Eyebrow>
+                <h2 id="cats-h" style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 7.4vw, 76px)', lineHeight: 1.04, letterSpacing: '-0.022em', color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 860 }}>
+                  Find videos <span className="hl">like yours</span>.
+                </h2>
+                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: 0, maxWidth: 560 }}>
+                  Real client work, sorted by kind of business. Every video came from one recording session with that person. Swipe a row, tap to watch.
+                </p>
+              </Reveal>
+            </div>
+            {SAMPLE_CATS.map((cat) => (
+              <div key={cat.id} id={`cat-${cat.id}`} style={{ marginTop: SP.xxl, scrollMarginTop: 10 }}>
+                <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
+                  <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: 0 }}>{cat.label} <span style={{ color: T.dim, fontWeight: 400 }}>· {cat.items.length}</span></h3>
+                  <p style={{ fontSize: FS.sm, color: T.muted, margin: `6px 0 ${SP.md}px` }}>{cat.line}</p>
+                </div>
+                <div className="cat-row" role="group" aria-label={`${cat.label} videos`}>
+                  {cat.items.map((item) => {
+                const k = `c-${item.s}`;
+                return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
+              })}
+                </div>
+              </div>
+            ))}
+
+            {/* ── AI VIDEO ADS ── */}
+            <div id="video-ads" style={{ marginTop: SP.xxl, scrollMarginTop: 10 }}>
+              <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
+                <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: 0 }}>AI video ads <span style={{ color: T.dim, fontWeight: 400 }}>· {VIDEO_ADS.length}</span></h3>
+                <p style={{ fontSize: FS.sm, color: T.muted, margin: `6px 0 ${SP.md}px` }}>Brand films made fully with AI. No set, no crew, no actors: every person and place on screen is generated.</p>
+              </div>
+              <div className="cat-row" role="group" aria-label="AI video ads">
+                {VIDEO_ADS.map((item) => {
+                const k = `va-${item.s}`;
+                return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
+              })}
+              </div>
+            </div>
+
+            <div style={{ textAlign: 'center', padding: `${SP.xl}px 20px 0` }}>
+              <a href="#start" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 28px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>
+                Want this for your business? Book a call {Icon.arrow}
+              </a>
+            </div>
+          </section>
+        </>
+      )}
+
       {/* ── PROBLEM ────────────────────────────────────────────────────────── */}
       <section className="band band--ink av-grain" style={{ paddingLeft: 20, paddingRight: 20, marginBottom: PAD.normal }}>
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
@@ -1163,6 +1323,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       </section>
 
       {/* ── THE WALL — the strongest asset on the page, now sized like it ──── */}
+      {!samples && (
       <section style={{ padding: `0 0 ${PAD.normal}` }} aria-labelledby="wall-h">
         <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
           <Reveal>
@@ -1222,35 +1383,9 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
           </a>
         </div>
       </section>
+      )}
 
-      {/* ── PROOF ──────────────────────────────────────────────────────────── */}
-      <section style={{ padding: `0 20px ${PAD.normal}` }}>
-        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-          <div className="split av-grain" style={{ background: `linear-gradient(150deg, rgba(217,79,61,.14), rgba(28,18,8,0) 55%), ${T.ink}`, boxShadow: `inset 0 1px 0 rgba(255,255,255,.07), 0 30px 70px rgba(0,0,0,.28)`, borderRadius: RA.lg, padding: 'clamp(28px, 5vw, 56px)' }}>
-            <div className="split-copy">
-            <Reveal>
-              <Eyebrow tone="proof">Don&rsquo;t take my word for it</Eyebrow>
-              <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(30px, 5vw, 48px)', lineHeight: 1.12, color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 620 }}>
-                &ldquo;But AI videos look fake.&rdquo;
-              </h2>
-              <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, maxWidth: 560, margin: 0 }}>
-                Mostly true, of raw output. So here is the raw render on the left and what I deliver on the right. Same recording, same script, nothing re-shot. Turn the sound on, because half the difference is audio.
-              </p>
-            </Reveal>
-            </div>
-            <Reveal delay={80}>
-              <video
-                className="split-media"
-                src={`${V}/d2-beforeafter.mp4`}
-                poster="/images/ai-video/d2-poster.webp"
-                controls playsInline preload="none"
-                aria-label="Split screen comparing the raw AI render with the finished, edited video"
-                style={{ display: 'block', borderRadius: 20, background: T.ink, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.12)` }}
-              />
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      {!samples && proofSection}
 
       {/* ── HOW ────────────────────────────────────────────────────────────── */}
       {/* Cream band since the 2026-12-09 design pass: the process is the one
@@ -1537,7 +1672,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
           onClick={() => setPlaying(null)}
           style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,7,4,.92)', backdropFilter: 'blur(10px)', display: 'grid', placeItems: 'center', padding: 20 }}
         >
-          <div onClick={(e) => e.stopPropagation()} className="player-box" style={{ width: '100%' }}>
+          <div onClick={(e) => e.stopPropagation()} className={playing.wide ? 'player-box player-box--wide' : 'player-box'} style={{ width: '100%' }}>
             <video
               src={playing.v} controls autoPlay playsInline
               style={{ width: '100%', display: 'block', borderRadius: RA.sm + 4, background: T.ink, boxShadow: `inset 0 0 0 1px rgba(240,233,223,.14)` }}
