@@ -455,17 +455,17 @@ const OUR_ADS: Clip[] = [
   { s: 'ad-k1', v: `${V}/ad-k1.mp4`, p: '/images/ai-video/library/ad-k1.webp', c: 'Ad 1 · Live now', t: 'By the time it is edited, the news is old' },
   { s: 'ad-k2', v: `${V}/ad-k2.mp4`, p: '/images/ai-video/library/ad-k2.webp', c: 'Ad 2 · Live now', t: 'Real 2021 vs AI twin 2026' },
 ];
-const SAMPLE_CATS: { id: string; label: string; line: string; items: Clip[] }[] = [
-  { id: 'finance', label: 'Founders & Finance', line: 'A founder explains, every week, without a single shoot.', items: LIBRARY.filter((x) => x.c === 'MPI Invest') },
-  { id: 'doctors', label: 'Doctors & Clinics', line: 'Patient questions, answered by the doctor, in their own voice.', items: LIBRARY.filter((x) => x.c === 'Proalign') },
-  { id: 'marketing', label: 'Marketing', line: 'I run my own agency on my own AI twin. Every one of these is me.', items: [
+const SAMPLE_CATS: { id: string; label: string; line: string; title: string; items: Clip[] }[] = [
+  { id: 'finance', label: 'Founders & Finance', line: 'A founder explains, every week, without a single shoot.', title: 'Your MD on camera, every week. Without a shoot.', items: LIBRARY.filter((x) => x.c === 'MPI Invest') },
+  { id: 'doctors', label: 'Doctors & Clinics', line: 'Patient questions, answered by the doctor, in their own voice.', title: 'Patient questions, answered in the doctor’s own voice.', items: LIBRARY.filter((x) => x.c === 'Proalign') },
+  { id: 'marketing', label: 'Marketing', line: 'I run my own agency on my own AI twin. Every one of these is me.', title: 'My own agency runs on my own AI twin.', items: [
     L('d1'),
     { s: 'umv-pitch', v: `${V}/umv-pitch.mp4`, p: '/images/ai-video/library/umv-pitch.webp', c: 'Umevio', t: 'Rendered, not filmed' },
     L('d2'),
   ] },
 ];
 const VIDEO_ADS: Clip[] = [
-  { s: 'va-proalign', v: `${V}/va-proalign.mp4`, p: '/images/ai-video/library/va-proalign.webp', c: 'Proalign', t: 'The mirror', wide: true },
+  { s: 'va-proalign', v: `${V}/va-proalign-v8.mp4`, p: '/images/ai-video/library/va-proalign.webp', c: 'Proalign', t: 'The mirror', wide: true },
   { s: 'va-ember', v: `${V}/va-ember.mp4`, p: '/images/ai-video/library/va-ember.webp', c: 'Ember', t: 'Made to be taken slowly' },
   { s: 'va-irul', v: `${V}/va-irul.mp4`, p: '/images/ai-video/library/va-irul.webp', c: 'Irul', t: 'Say it in the dark' },
   { s: 'va-bloom', v: `${V}/va-bloom.mp4`, p: '/images/ai-video/library/va-bloom.webp', c: 'Bloom', t: 'Every day' },
@@ -474,7 +474,7 @@ const JUMPS = [
   { id: 'our-ads', label: 'Our ads' },
   ...SAMPLE_CATS.map((c) => ({ id: `cat-${c.id}`, label: c.label })),
   { id: 'video-ads', label: 'AI video ads' },
-];
+].map((j, i) => ({ ...j, n: String(i).padStart(2, '0') }));
 
 const MANIFESTO = [
   'Umevio uses AI replicas — with the written consent of the person cloned, script approval before anything renders, and platform AI labels wherever a viewer could mistake a replica for a live recording.',
@@ -584,8 +584,9 @@ const CSS = `
         .cat-row .mq-tile { scroll-snap-align: start; }
         .cat-row { scroll-padding-inline: 20px; }
         @media (min-width: 1160px) { .cat-row { padding-left: calc((100% - 1080px) / 2); padding-right: calc((100% - 1080px) / 2); scroll-padding-inline: calc((100% - 1080px) / 2); } }
-        .mq-tile.mq-tile--wide { aspect-ratio: 16 / 9; width: min(658px, 86vw); }
-        @media (min-width: 768px) { .mq-tile.mq-tile--wide { width: min(847px, 86vw); } }
+        /* Same height as the 9:16 tiles beside it (208 or 268 px wide), so the row stays even. */
+        .mq-tile.mq-tile--wide { aspect-ratio: auto; width: calc(208px * 256 / 81); height: calc(208px * 16 / 9); }
+        @media (min-width: 768px) { .mq-tile.mq-tile--wide { width: calc(268px * 256 / 81); height: calc(268px * 16 / 9); } }
         .ads-pair { display: flex; gap: 14px; justify-content: center; }
         .ads-pair .mq-tile { width: min(300px, calc(50vw - 27px)); }
         .jump { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 18px 20px; justify-content: flex-start; }
@@ -594,6 +595,63 @@ const CSS = `
         .jump a { flex: 0 0 auto; padding: 10px 16px; border-radius: ${RA.pill}px; font-size: 14px; color: ${T.paper}; text-decoration: none;
           box-shadow: inset 0 0 0 1px rgba(240,233,223,.22); transition: background-color .2s ease; }
         .jump a:hover { background: ${T.rouge}; }
+        /* ── /samples segments (2026-12-18 design pass) ──
+           Each kind of work is its own room: its own ground, accent and texture,
+           so the page reads as chapters rather than one long wall. */
+        .seg { position: relative; padding: clamp(64px, 9vw, 112px) 0; overflow: hidden; --acc: ${T.turmeric}; }
+        .seg-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+        .seg-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 22px; align-items: end; margin-bottom: ${SP.xl}px; }
+        .seg-no { font-family: ${SERIF}; font-size: clamp(64px, 10vw, 124px); line-height: .82; color: transparent;
+          -webkit-text-stroke: 1px var(--acc); opacity: .85; letter-spacing: -0.03em; }
+        .seg-kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 12px; letter-spacing: .2em;
+          text-transform: uppercase; color: var(--acc); }
+        .seg-kicker i { font-style: normal; padding: 3px 9px; border-radius: ${RA.pill}px; box-shadow: inset 0 0 0 1px var(--acc); letter-spacing: .08em; }
+        .seg-title { font-family: ${SERIF}; font-size: clamp(28px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -0.015em; margin: 0; color: ${T.paper}; max-width: 720px; }
+        .seg-rule { height: 1px; margin-top: ${SP.lg}px; background: linear-gradient(90deg, var(--acc), transparent 70%); opacity: .55; }
+        .seg .mq-meta > span:first-child { color: var(--acc) !important; }
+        .seg .mq-tile:hover { box-shadow: inset 0 0 0 1px var(--acc), 0 24px 56px rgba(0,0,0,.5); }
+        .seg .mq-play { background: var(--acc); color: ${T.ink}; }
+        @media (max-width: 560px) { .seg-head { grid-template-columns: 1fr; } .seg-no { font-size: 64px; } }
+
+        .seg--ads { --acc: ${T.turmeric}; text-align: center;
+          background: radial-gradient(60% 55% at 50% 0%, rgba(217,79,61,.38) 0%, rgba(217,79,61,0) 70%),
+            radial-gradient(40% 40% at 50% 100%, rgba(232,168,56,.10) 0%, rgba(232,168,56,0) 70%), linear-gradient(180deg, #2A0F0B 0%, #160A07 100%); }
+        .seg--ads .seg-title { margin: 0 auto; }
+        .live { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: ${RA.pill}px; font-size: 13px; color: ${T.dust};
+          background: rgba(20,16,16,.55); box-shadow: inset 0 0 0 1px rgba(232,168,56,.35); margin-bottom: ${SP.lg}px; }
+        .live b { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 0 rgba(74,222,128,.6); animation: livepulse 1.8s ease-out infinite; }
+        @keyframes livepulse { to { box-shadow: 0 0 0 10px rgba(74,222,128,0); } }
+        @media (prefers-reduced-motion: reduce) { .live b { animation: none; } }
+        .frame { padding: 1.5px; border-radius: ${RA.sm + 2}px; background: linear-gradient(160deg, rgba(232,168,56,.95), rgba(217,79,61,.55) 45%, rgba(255,255,255,.10));
+          box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(217,79,61,.18); }
+        .frame .mq-tile { display: block; }
+
+        .seg--finance { --acc: #E8B65A;
+          background: repeating-linear-gradient(135deg, rgba(232,182,90,.045) 0 1px, transparent 1px 16px),
+            radial-gradient(70% 60% at 90% 0%, rgba(232,168,56,.16) 0%, rgba(232,168,56,0) 70%), linear-gradient(180deg, #17130D 0%, #0D0B08 100%); }
+        .seg--doctors { --acc: #9CC4A2;
+          background: radial-gradient(rgba(156,196,162,.12) 1px, transparent 1.3px) 0 0 / 20px 20px,
+            radial-gradient(70% 60% at 10% 0%, rgba(92,122,95,.32) 0%, rgba(92,122,95,0) 70%), linear-gradient(180deg, #0E1713 0%, #0B0F0D 100%); }
+        .seg--marketing { --acc: ${T.rougeLit};
+          background: radial-gradient(60% 70% at 100% 50%, rgba(217,79,61,.22) 0%, rgba(217,79,61,0) 70%), linear-gradient(180deg, #1E0F0B 0%, #140B08 100%); }
+
+        .seg--film { --acc: ${T.rouge}; background: ${T.paper}; color: ${T.ink}; }
+        .seg--film .seg-title { color: ${T.ink}; }
+        .seg--film .seg-no { -webkit-text-stroke: 1px ${T.ink}; opacity: .55; }
+        .seg--film .mq-tile { box-shadow: 0 22px 50px rgba(28,18,8,.28); }
+        .seg--film .mq-meta > span:first-child { color: ${T.turmeric} !important; }
+        .seg--film .mq-play { background: ${T.rouge}; color: ${T.paper}; }
+        .perf { position: absolute; left: 0; right: 0; height: 26px; z-index: 2; background: ${T.ink};
+          -webkit-mask: repeating-linear-gradient(90deg, #000 0 10px, transparent 10px 24px) center / 100% 10px no-repeat, linear-gradient(#000, #000);
+          -webkit-mask-composite: xor; mask-composite: exclude; }
+        .perf--top { top: 0; } .perf--bot { bottom: 0; }
+
+        .jump-wrap { background: linear-gradient(180deg, rgba(20,16,16,.0), rgba(20,16,16,.6)); box-shadow: inset 0 -1px 0 rgba(232,168,56,.18); }
+        .jump a { display: inline-flex; align-items: baseline; gap: 8px; background: rgba(255,255,255,.03); }
+        .jump a span { font-family: ${SERIF}; color: ${T.turmeric}; font-size: 13px; }
+        .ornament { display: flex; align-items: center; justify-content: center; gap: 14px; color: ${T.turmeric}; margin: 0 auto ${SP.lg}px; max-width: 320px; }
+        .ornament::before, .ornament::after { content: ''; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, rgba(232,168,56,.6)); }
+        .ornament::after { background: linear-gradient(90deg, rgba(232,168,56,.6), transparent); }
         .player-box.player-box--wide { max-width: min(960px, calc((100vh - 150px) * 1.7778)); }
 
         /* ── Two-column on desktop ──
@@ -1216,81 +1274,105 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
 
       {samples && (
         <>
-          <nav className="jump" aria-label="Jump to a kind of video">
-            {JUMPS.map((j) => <a key={j.id} href={`#${j.id}`}>{j.label}</a>)}
-          </nav>
+          <div className="jump-wrap">
+            <nav className="jump" aria-label="Jump to a kind of video">
+              {JUMPS.map((j) => <a key={j.id} href={`#${j.id}`}><span>{j.n}</span>{j.label}</a>)}
+            </nav>
+          </div>
 
-          {/* ── OUR ADS ── */}
-          <section id="our-ads" style={{ padding: `${PAD.tight} 20px ${PAD.normal}`, scrollMarginTop: 10 }}>
-            <div style={{ maxWidth: 1120, margin: '0 auto', textAlign: 'center' }}>
+          {/* ── 00 OUR ADS ── */}
+          <section id="our-ads" className="seg seg--ads av-grain" style={{ scrollMarginTop: 0 }}>
+            <div className="seg-in">
               <Reveal>
-                <Eyebrow tone="proof">Our own ads</Eyebrow>
-                <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(32px, 5.4vw, 52px)', lineHeight: 1.1, letterSpacing: '-0.015em', color: T.paper, margin: `0 auto ${SP.sm}px`, maxWidth: 760 }}>
+                <p className="seg-kicker" style={{ justifyContent: 'center' }}>Our own ads</p>
+                <h2 className="seg-title" style={{ fontSize: 'clamp(34px, 5.8vw, 60px)' }}>
                   We sell this with it. <span className="hl">Live on Meta now.</span>
                 </h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: `0 auto ${SP.xl}px`, maxWidth: 560 }}>
+                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: `${SP.md}px auto ${SP.lg}px`, maxWidth: 540 }}>
                   Both ads are my AI twin, made the same way your videos would be. Tap one to watch it with sound.
                 </p>
+                <span className="live"><b aria-hidden />Running on Instagram &amp; Facebook</span>
               </Reveal>
               <div className="ads-pair">
-              {OUR_ADS.map((item) => {
-                const k = `ad-${item.s}`;
-                return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
-              })}
+                {OUR_ADS.map((item) => {
+                  const k = `ad-${item.s}`;
+                  return <div key={k} className="frame"><Tile item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} /></div>;
+                })}
               </div>
             </div>
           </section>
 
+          <div style={{ height: PAD.normal }} aria-hidden />
           {proofSection}
 
           {/* ── WORK BY KIND OF BUSINESS ── */}
-          <section style={{ padding: `0 0 ${PAD.normal}` }} aria-labelledby="cats-h">
-            <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
-              <Reveal>
-                <Eyebrow tone="proof">The output</Eyebrow>
-                <h2 id="cats-h" style={{ fontFamily: SERIF, fontSize: 'clamp(38px, 7.4vw, 76px)', lineHeight: 1.04, letterSpacing: '-0.022em', color: T.paper, margin: `0 0 ${SP.md}px`, maxWidth: 860 }}>
-                  Find videos <span className="hl">like yours</span>.
-                </h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: 0, maxWidth: 560 }}>
-                  Real client work, sorted by kind of business. Every video came from one recording session with that person. Swipe a row, tap to watch.
-                </p>
-              </Reveal>
-            </div>
-            {SAMPLE_CATS.map((cat) => (
-              <div key={cat.id} id={`cat-${cat.id}`} style={{ marginTop: SP.xxl, scrollMarginTop: 10 }}>
-                <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
-                  <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: 0 }}>{cat.label} <span style={{ color: T.dim, fontWeight: 400 }}>· {cat.items.length}</span></h3>
-                  <p style={{ fontSize: FS.sm, color: T.muted, margin: `6px 0 ${SP.md}px` }}>{cat.line}</p>
-                </div>
-                <div className="cat-row" role="group" aria-label={`${cat.label} videos`}>
-                  {cat.items.map((item) => {
+          <div style={{ maxWidth: 1120, margin: '0 auto', padding: `${PAD.tight} 20px ${SP.xxl}px`, textAlign: 'center' }}>
+            <Reveal>
+              <div className="ornament" aria-hidden>✦</div>
+              <h2 id="cats-h" style={{ fontFamily: SERIF, fontSize: 'clamp(40px, 7.4vw, 80px)', lineHeight: 1.02, letterSpacing: '-0.022em', color: T.paper, margin: `0 0 ${SP.md}px` }}>
+                Find videos <span className="hl">like yours</span>.
+              </h2>
+              <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.muted, margin: '0 auto', maxWidth: 560 }}>
+                Real client work, sorted by kind of business. Every video came from one recording session with that person. Swipe a row, tap to watch.
+              </p>
+            </Reveal>
+          </div>
+
+          {SAMPLE_CATS.map((cat, i) => (
+            <section key={cat.id} id={`cat-${cat.id}`} className={`seg seg--${cat.id} av-grain`} aria-label={cat.label}>
+              <div className="seg-in">
+                <Reveal>
+                  <div className="seg-head">
+                    <span className="seg-no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <p className="seg-kicker">{cat.label} <i>{cat.items.length} videos</i></p>
+                      <h3 className="seg-title">{cat.title}</h3>
+                    </div>
+                  </div>
+                  <div className="seg-rule" aria-hidden />
+                </Reveal>
+              </div>
+              <div className="cat-row" role="group" aria-label={`${cat.label} videos`} style={{ position: 'relative', zIndex: 2, marginTop: SP.xl }}>
+                {cat.items.map((item) => {
                 const k = `c-${item.s}`;
                 return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
               })}
-                </div>
               </div>
-            ))}
+            </section>
+          ))}
 
-            {/* ── AI VIDEO ADS ── */}
-            <div id="video-ads" style={{ marginTop: SP.xxl, scrollMarginTop: 10 }}>
-              <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 20px' }}>
-                <h3 style={{ fontSize: FS.md, fontWeight: 600, color: T.paper, margin: 0 }}>AI video ads <span style={{ color: T.dim, fontWeight: 400 }}>· {VIDEO_ADS.length}</span></h3>
-                <p style={{ fontSize: FS.sm, color: T.muted, margin: `6px 0 ${SP.md}px` }}>Brand films made fully with AI. No set, no crew, no actors: every person and place on screen is generated.</p>
-              </div>
-              <div className="cat-row" role="group" aria-label="AI video ads">
-                {VIDEO_ADS.map((item) => {
+          {/* ── AI VIDEO ADS: the cream "film" room ── */}
+          <section id="video-ads" className="seg seg--film" aria-label="AI video ads">
+            <div className="perf perf--top" aria-hidden />
+            <div className="seg-in">
+              <Reveal>
+                <div className="seg-head">
+                  <span className="seg-no" aria-hidden>{String(SAMPLE_CATS.length + 1).padStart(2, '0')}</span>
+                  <div>
+                    <p className="seg-kicker">AI video ads <i>{VIDEO_ADS.length} films</i></p>
+                    <h3 className="seg-title">Brand films. No set, no crew, <span className="hl">no actors.</span></h3>
+                  </div>
+                </div>
+                <p style={{ fontSize: FS.base, lineHeight: 1.6, color: T.inkMuted, margin: 0, maxWidth: 560 }}>
+                  Made fully with AI: every person and place on screen is generated. Turn the sound on.
+                </p>
+                <div className="seg-rule" aria-hidden />
+              </Reveal>
+            </div>
+            <div className="cat-row" role="group" aria-label="AI video ads" style={{ position: 'relative', zIndex: 2, marginTop: SP.xl }}>
+              {VIDEO_ADS.map((item) => {
                 const k = `va-${item.s}`;
                 return <Tile key={k} item={item} k={k} active={canHover && preview === k} canHover={canHover} onOpen={openTile} onHover={hoverTile} onLeave={leaveTile} />;
               })}
-              </div>
             </div>
-
-            <div style={{ textAlign: 'center', padding: `${SP.xl}px 20px 0` }}>
-              <a href="#start" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 28px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>
-                Want this for your business? Book a call {Icon.arrow}
-              </a>
-            </div>
+            <div className="perf perf--bot" aria-hidden />
           </section>
+
+          <div style={{ textAlign: 'center', padding: `${PAD.normal} 20px ${PAD.normal}` }}>
+            <a href="#start" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 28px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>
+              Want this for your business? Book a call {Icon.arrow}
+            </a>
+          </div>
         </>
       )}
 
