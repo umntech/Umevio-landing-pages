@@ -1049,11 +1049,13 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
     document.addEventListener('click', onClick);
     const tiers = document.querySelector('.tiers');
     let io: IntersectionObserver | undefined;
+    /* A full second on screen: the Book buttons scroll straight past the prices. */
+    let seen: ReturnType<typeof setTimeout> | undefined;
     if (tiers && 'IntersectionObserver' in window) {
-      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { step('price_view', 'PriceView'); io?.disconnect(); } }, { threshold: 0.3 });
+      io = new IntersectionObserver(([e]) => { clearTimeout(seen); if (e.isIntersecting) seen = setTimeout(() => { step('price_view', 'PriceView'); io?.disconnect(); }, 1000); }, { threshold: 0.3 });
       io.observe(tiers);
     }
-    return () => { document.removeEventListener('click', onClick); io?.disconnect(); };
+    return () => { document.removeEventListener('click', onClick); clearTimeout(seen); io?.disconnect(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const formError = (field: string) => step('form_error', 'FormError', { field });
 
