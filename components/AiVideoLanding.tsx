@@ -920,6 +920,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   const [work, setWork] = useState('');
   const [blocker, setBlocker] = useState('');
   const [budget, setBudget] = useState('');
+  const [wantErr, setWantErr] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
@@ -1043,6 +1044,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr('');
+    setWantErr(false);
     if (!name.trim()) {
       setErr('Please add your name.');
       return;
@@ -1056,11 +1058,18 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       return;
     }
     if (!want) {
-      setErr('Please pick what you want: one trial reel, a monthly plan, or not sure yet.');
+      /* The question sits at the top of the form, a screen above the button, so
+         the message shows there and the visitor is taken to it. */
+      setWantErr(true);
+      {
+        const first = document.querySelector<HTMLInputElement>('input[name="want"]');
+        first?.focus({ preventScroll: true });
+        first?.closest('fieldset')?.scrollIntoView({ block: 'center' });
+      }
       return;
     }
     if (want !== 'trial' && !budget) {
-      setErr('Please choose a budget range, so we can tell quickly if this fits.');
+      setErr('Please choose what fits your budget, so we can tell quickly if this works.');
       return;
     }
     setSending(true);
@@ -1176,7 +1185,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                 only on /samples, which has no form; on /ai-video WhatsApp is
                 offered after the form is sent, plus one footer link. */}
             <div style={{ display: 'grid', gap: 12, margin: `${SP.xl}px 0 0`, maxWidth: 420 }}>
-              <a id="hero-cta" href="#start" onClick={() => { if (!samples) { setWant('unsure'); setPlan(''); } }} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '17px 30px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 18px 46px rgba(217,79,61,.30)', cursor: 'pointer' }}>
+              <a id="hero-cta" href="#start" onClick={() => { if (!samples) { setWant(''); setPlan(''); } }} className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: T.rouge, color: T.paper, textDecoration: 'none', padding: '17px 30px', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.base, minHeight: 44, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 18px 46px rgba(217,79,61,.30)', cursor: 'pointer' }}>
                 {client.primaryCTA} {Icon.arrow}
               </a>
               {/* The ads' end card offers the trial; before 2026-12-09 the page
@@ -1608,6 +1617,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                 <form onSubmit={submit} style={{ display: 'grid', gap: SP.md }} noValidate>
                   <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
                     <legend style={{ fontSize: FS.sm, fontWeight: 600, color: T.dust, marginBottom: 8, padding: 0 }}>What do you want?</legend>
+                    {wantErr && !want && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>Please pick one of these three.</p>}
                     {([
                       ['trial', 'Try 1 reel · ₹3,999'],
                       ['monthly', 'A monthly plan'],
@@ -1632,12 +1642,16 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                     <textarea id="f-blocker" className="av-in" rows={3} value={blocker} onChange={(e) => setBlocker(e.target.value)} placeholder="Be honest, this is the useful bit" style={{ ...inputStyle, resize: 'vertical' }} />
                   </Field>
                   {want !== 'trial' && (
-                  <Field label="Monthly budget, if it works out" htmlFor="f-budget">
+                  <Field label="What fits your budget?" htmlFor="f-budget">
                     <select id="f-budget" className="av-select" required value={budget} onChange={(e) => setBudget(e.target.value)} style={inputStyle}>
                       <option value="">Choose one</option>
-                      <option value="lt12">Under ₹12,000 a month</option>
-                      <option value="12-25">₹12,000 – ₹25,000 a month</option>
-                      <option value="25plus">₹25,000+ a month</option>
+                      {/* Real plan prices since 2026-12-26: "Under ₹12,000" hid
+                          everything from ₹500 up. Each value keeps its lt12 / 12-25 /
+                          25plus code first because the lead tracker reads that. */}
+                      <option value="12-25 (4 reels, ₹12,999)">4 reels · ₹12,999 a month</option>
+                      <option value="12-25 (8 reels, ₹22,999)">8 reels · ₹22,999 a month</option>
+                      <option value="25plus (12 reels, ₹29,999)">12 reels · ₹29,999 a month</option>
+                      <option value="lt12 (less than ₹12,999)">Less than ₹12,999 a month</option>
                     </select>
                   </Field>
                   )}
@@ -1810,7 +1824,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         {!samples && (
           <a href="#start" onClick={() => { setWant('trial'); setPlan('Try one'); }} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: '0 0 auto', minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '0 16px', background: 'transparent', color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', boxShadow: `inset 0 0 0 1px rgba(92,122,95,.8)`, cursor: 'pointer' }}>Try 1 · <span className="num">&nbsp;₹3,999</span></a>
         )}
-        <a href="#start" onClick={() => { if (!samples) { setWant('unsure'); setPlan(''); } }} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: 1, minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: T.rouge, color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', cursor: 'pointer' }}>{samples ? client.primaryCTA : 'Book a free call'} {Icon.arrow}</a>
+        <a href="#start" onClick={() => { if (!samples) { setWant(''); setPlan(''); } }} tabIndex={formInView ? -1 : undefined} className="av-btn" style={{ flex: 1, minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: T.rouge, color: T.paper, textDecoration: 'none', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, whiteSpace: 'nowrap', cursor: 'pointer' }}>{samples ? client.primaryCTA : 'Book a free call'} {Icon.arrow}</a>
       </div>
     </main>
   );
