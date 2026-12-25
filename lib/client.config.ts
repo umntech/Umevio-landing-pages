@@ -134,6 +134,7 @@ export const client = {
     gtmId:   '',                   // no GTM container yet — main site uses gtag directly
     pixelId: '1632776258010871',   // Meta Pixel ID (Umevio)
     ga4Id:   'G-R2N6FWQ5Q1',       // GA4 (Umevio)
+    clarityId: 'zys1v7qh6e',       // Microsoft Clarity, /ai-video only
   },
 
   // ── Callback form endpoint (Formspree) ──────────────────────────────────────

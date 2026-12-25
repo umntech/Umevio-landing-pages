@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import AiVideoLanding from '@/components/AiVideoLanding';
+import { client } from '@/lib/client.config';
 
 /**
  * /ai-video — the AI talking-head video service page.
@@ -45,5 +47,14 @@ export const metadata: Metadata = {
 };
 
 export default function AiVideoPage() {
-  return <AiVideoLanding />;
+  return (
+    <>
+      <AiVideoLanding />
+      {/* Microsoft Clarity (2026-12-26): heatmaps and session replays. Lives here,
+          not in the root layout, because the privacy policy covers this page only.
+          Skipped in the founder's own browser (?internal=1, see app/layout.tsx).
+          The form carries data-clarity-mask, so typed answers are never sent. */}
+      <Script id="ms-clarity" strategy="afterInteractive">{`if(!window.__umevioInternal){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","${client.tracking.clarityId}")}`}</Script>
+    </>
+  );
 }

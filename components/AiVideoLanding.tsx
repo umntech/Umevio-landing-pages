@@ -1656,7 +1656,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                     lead volume, and these two answers are the cheapest filter
                     there is (founder decision, fresh Meta workflow 1f). Only the
                     "what stopped you" question stays optional. */}
-                <form onSubmit={submit} onChange={() => step('form_start', 'FormStart')} style={{ display: 'grid', gap: SP.md }} noValidate>
+                <form data-clarity-mask="true" onSubmit={submit} onChange={() => step('form_start', 'FormStart')} style={{ display: 'grid', gap: SP.md }} noValidate>
                   <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
                     <legend style={{ fontSize: FS.sm, fontWeight: 600, color: T.dust, marginBottom: 8, padding: 0 }}>What do you want?</legend>
                     {wantErr && !want && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>Please pick one of these three.</p>}

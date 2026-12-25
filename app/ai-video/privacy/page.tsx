@@ -8,12 +8,12 @@ import type { CSSProperties, ReactNode } from 'react';
  * policy says the site uses no advertising cookies and collects email, and
  * that the Meta Pixel is "disclosed separately on the relevant pages". This is
  * that disclosure. /ai-video collects a WhatsApp number and runs the Meta
- * Pixel, the Conversions API and GA4, so linking the main-site policy would
+ * Pixel, the Conversions API, GA4 and Microsoft Clarity, so linking the main-site policy would
  * describe the page wrongly.
  *
  * Keep it true to the code: if the form fields, the tracking or a provider
  * changes (components/AiVideoLanding.tsx, app/api/capi/route.ts,
- * app/layout.tsx), change this page in the same commit.
+ * app/layout.tsx, app/ai-video/page.tsx), change this page in the same commit.
  */
 
 export const metadata: Metadata = {
@@ -58,17 +58,18 @@ export default function PrivacyPage() {
           'which plan you asked about, if you came from a price card',
           'which ad or link brought you here (for example utm_content and the Facebook click ID in the page address)',
         ]} />
-        <p style={p}><strong style={{ color: C.paper }}>Whether or not you fill it in:</strong> pages viewed, the steps you take on the page (playing a video, reaching the prices, tapping a button, starting the form, and which form question showed an error, never what you typed), taps on the WhatsApp and Call buttons, your IP address, browser and device type, and the cookies described below.</p>
+        <p style={p}><strong style={{ color: C.paper }}>Whether or not you fill it in:</strong> pages viewed, the steps you take on the page (playing a video, reaching the prices, tapping a button, starting the form, and which form question showed an error, never what you typed), a recording of how the page was scrolled and tapped (see Microsoft Clarity below), taps on the WhatsApp and Call buttons, your IP address, browser and device type, and the cookies described below.</p>
         <p style={p}>If you message on WhatsApp or call, that conversation happens in WhatsApp or your phone app, not on this page.</p>
 
         <h2 style={h2}>Why</h2>
         <List items={[
           'to reply to your enquiry and arrange the call you asked for',
+          'to see where the page is confusing or hard to use, and fix it',
           'to see which ads bring real enquiries, and to show the ads to people more likely to find them useful',
         ]} />
         <p style={p}>Your details are not sold, and you will not be added to a marketing list without being asked.</p>
 
-        <h2 style={h2}>Measurement: Meta and Google</h2>
+        <h2 style={h2}>Measurement: Meta, Google and Microsoft</h2>
         <p style={p}>
           <strong style={{ color: C.paper }}>Meta Pixel and Meta Conversions API.</strong> When the page loads, when you send the form, and when you tap WhatsApp or Call,
           the page tells Meta (Facebook and Instagram) that it happened. It also tells Meta about the page steps listed above. With a form enquiry it also sends your phone number and first name, but only
@@ -78,11 +79,18 @@ export default function PrivacyPage() {
         <p style={p}>
           <strong style={{ color: C.paper }}>Google Analytics 4.</strong> Counts page views, the page steps listed above, form enquiries and WhatsApp or Call taps. No name or phone number is sent to Google.
         </p>
+        <p style={p}>
+          <strong style={{ color: C.paper }}>Microsoft Clarity.</strong> Records how visitors move through the page: scrolling, taps, mouse movement and time spent, shown to us as
+          heatmaps and session replays. The enquiry form is masked, so the name, number and answers you type are hidden in the recording. Microsoft also receives your IP address and
+          browser details, and may use this data as described in the{' '}
+          <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener noreferrer" style={{ color: C.rouge }}>Microsoft Privacy Statement</a>.
+        </p>
 
         <h2 style={h2}>Cookies</h2>
         <List items={[
           <><strong style={{ color: C.paper }}>_fbp, _fbc</strong> (Meta): recognise a browser and the ad click it came from. Up to 90 days.</>,
           <><strong style={{ color: C.paper }}>_ga, _ga_*</strong> (Google Analytics): count visits. Up to 2 years.</>,
+          <><strong style={{ color: C.paper }}>_clck, _clsk</strong> (Microsoft Clarity): recognise a browser and join its page views into one visit. Up to 1 year. Microsoft may also set its own cookies, such as MUID.</>,
         ]} />
         <p style={p}>
           You can block or delete these in your browser settings; the page still works. You can also limit ad personalisation in your Facebook or
@@ -94,6 +102,7 @@ export default function PrivacyPage() {
           'Formspree: delivers the form to our inbox',
           'Meta Platforms: the Pixel and Conversions API above',
           'Google: Analytics 4',
+          'Microsoft: Clarity',
           'Vercel: hosts the page',
           'Cloudflare: delivers the videos',
         ]} />
