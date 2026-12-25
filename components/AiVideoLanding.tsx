@@ -996,6 +996,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
      reaches Meta. Fire-and-forget: tracking must never block a lead or a tap. */
   function track(event: 'Lead' | 'Contact', match: { phone?: string; name?: string }, gtm: Record<string, string>) {
     if (typeof window === 'undefined' || samples) return;
+    if ((window as unknown as { __umevioInternal?: boolean }).__umevioInternal) return;
     const w = window as unknown as { fbq?: (...a: unknown[]) => void; gtag?: (...a: unknown[]) => void; dataLayer?: unknown[] };
     const eventId = crypto.randomUUID();
     /* GA4 runs on plain gtag.js with no GTM container, and gtag ignores
@@ -1017,6 +1018,45 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
     }).catch(() => {});
     w.dataLayer?.push({ ...gtm, event_id: eventId });
   }
+  /* Steps between "page opened" and "form sent" (2026-12-26), so a drop-off can
+     be located. Browser only, to GA4 and to Meta as custom events; the ads still
+     optimise for Lead. Each step counts once per page load. Never put anything
+     the visitor typed in here. */
+  const stepsSent = useRef(new Set<string>());
+  function step(ga: string, meta: string, detail: Record<string, string> = {}) {
+    if (typeof window === 'undefined' || samples) return;
+    const w = window as unknown as { __umevioInternal?: boolean; fbq?: (...a: unknown[]) => void; gtag?: (...a: unknown[]) => void };
+    const key = ga + JSON.stringify(detail);
+    if (w.__umevioInternal || stepsSent.current.has(key)) return;
+    stepsSent.current.add(key);
+    w.gtag?.('event', ga, detail);
+    w.fbq?.('trackCustom', meta, detail);
+  }
+  useEffect(() => { if (heroOn) step('demo_play', 'DemoPlay', { video: 'hero' }); }, [heroOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (playing) step('demo_play', 'DemoPlay', { video: playing.s }); }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (samples) return;
+    /* One listener for every button that leads to the form. */
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href="#start"]');
+      if (!a) return;
+      const place = a.closest('.tiers') ? 'price_card'
+        : a.classList.contains('av-mark') ? 'logo'
+        : a.closest('.split-copy') ? 'hero'
+        : a.closest('section') ? 'mid_page' : 'sticky';
+      step('cta_click', 'CtaClick', { button: /try|trial/i.test(a.textContent || '') ? 'trial' : 'call', place });
+    };
+    document.addEventListener('click', onClick);
+    const tiers = document.querySelector('.tiers');
+    let io: IntersectionObserver | undefined;
+    if (tiers && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { step('price_view', 'PriceView'); io?.disconnect(); } }, { threshold: 0.3 });
+      io.observe(tiers);
+    }
+    return () => { document.removeEventListener('click', onClick); io?.disconnect(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const formError = (field: string) => step('form_error', 'FormError', { field });
+
   /* WhatsApp and Call are enquiries too; without these the ads would look
      like they produced nothing whenever someone chose to message instead. */
   const onWa = () => track('Contact', {}, { event: 'contact', channel: 'whatsapp' });
@@ -1046,21 +1086,21 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
     setErr('');
     setWantErr(false);
     if (!name.trim()) {
-      setErr('Please add your name.');
+      setErr('Please add your name.'); formError('name');
       return;
     }
     if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10))) {
-      setErr('That does not look like a valid 10-digit Indian mobile number.');
+      setErr('That does not look like a valid 10-digit Indian mobile number.'); formError('phone');
       return;
     }
     if (!work.trim()) {
-      setErr('Tell me what you do, so I can come to the call prepared.');
+      setErr('Tell me what you do, so I can come to the call prepared.'); formError('work');
       return;
     }
     if (!want) {
       /* The question sits at the top of the form, a screen above the button, so
          the message shows there and the visitor is taken to it. */
-      setWantErr(true);
+      setWantErr(true); formError('want');
       {
         const first = document.querySelector<HTMLInputElement>('input[name="want"]');
         first?.focus({ preventScroll: true });
@@ -1069,7 +1109,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       return;
     }
     if (want !== 'trial' && !budget) {
-      setErr('Please choose what fits your budget, so we can tell quickly if this works.');
+      setErr('Please choose what fits your budget, so we can tell quickly if this works.'); formError('budget');
       return;
     }
     setSending(true);
@@ -1096,7 +1136,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       track('Lead', { phone, name }, { event: 'generate_lead', form: 'ai-video' });
       setSent(true);
     } catch {
-      setErr('That did not send. WhatsApp me instead, that always works.');
+      setErr('That did not send. WhatsApp me instead, that always works.'); formError('send_failed');
     } finally {
       setSending(false);
     }
@@ -1614,7 +1654,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                     lead volume, and these two answers are the cheapest filter
                     there is (founder decision, fresh Meta workflow 1f). Only the
                     "what stopped you" question stays optional. */}
-                <form onSubmit={submit} style={{ display: 'grid', gap: SP.md }} noValidate>
+                <form onSubmit={submit} onChange={() => step('form_start', 'FormStart')} style={{ display: 'grid', gap: SP.md }} noValidate>
                   <fieldset style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
                     <legend style={{ fontSize: FS.sm, fontWeight: 600, color: T.dust, marginBottom: 8, padding: 0 }}>What do you want?</legend>
                     {wantErr && !want && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>Please pick one of these three.</p>}

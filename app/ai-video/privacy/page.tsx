@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(36px, 7vw, 52px)', lineHeight: 1.08, color: C.paper, margin: '28px 0 10px', fontWeight: 400 }}>
           Privacy policy
         </h1>
-        <p style={{ ...p, color: C.muted }}>For the Umevio AI video page (ads.umevio.com/ai-video). Effective 28 September 2026.</p>
+        <p style={{ ...p, color: C.muted }}>For the Umevio AI video page (ads.umevio.com/ai-video). Effective 26 December 2026.</p>
 
         <h2 style={h2}>Who is responsible</h2>
         <p style={p}>
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           'which plan you asked about, if you came from a price card',
           'which ad or link brought you here (for example utm_content and the Facebook click ID in the page address)',
         ]} />
-        <p style={p}><strong style={{ color: C.paper }}>Whether or not you fill it in:</strong> pages viewed, taps on the WhatsApp and Call buttons, your IP address, browser and device type, and the cookies described below.</p>
+        <p style={p}><strong style={{ color: C.paper }}>Whether or not you fill it in:</strong> pages viewed, the steps you take on the page (playing a video, reaching the prices, tapping a button, starting the form, and which form question showed an error, never what you typed), taps on the WhatsApp and Call buttons, your IP address, browser and device type, and the cookies described below.</p>
         <p style={p}>If you message on WhatsApp or call, that conversation happens in WhatsApp or your phone app, not on this page.</p>
 
         <h2 style={h2}>Why</h2>
@@ -71,12 +71,12 @@ export default function PrivacyPage() {
         <h2 style={h2}>Measurement: Meta and Google</h2>
         <p style={p}>
           <strong style={{ color: C.paper }}>Meta Pixel and Meta Conversions API.</strong> When the page loads, when you send the form, and when you tap WhatsApp or Call,
-          the page tells Meta (Facebook and Instagram) that it happened. With a form enquiry it also sends your phone number and first name, but only
+          the page tells Meta (Facebook and Instagram) that it happened. It also tells Meta about the page steps listed above. With a form enquiry it also sends your phone number and first name, but only
           hashed: scrambled one way on our server before they leave it, so Meta can match the enquiry to an ad click without receiving the raw details.
           Meta also receives your IP address, browser details and its own click cookies.
         </p>
         <p style={p}>
-          <strong style={{ color: C.paper }}>Google Analytics 4.</strong> Counts page views, form enquiries and WhatsApp or Call taps. No name or phone number is sent to Google.
+          <strong style={{ color: C.paper }}>Google Analytics 4.</strong> Counts page views, the page steps listed above, form enquiries and WhatsApp or Call taps. No name or phone number is sent to Google.
         </p>
 
         <h2 style={h2}>Cookies</h2>

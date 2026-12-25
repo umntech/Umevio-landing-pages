@@ -39,6 +39,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} ${dmSerif.variable}`}>
       <head>
+        {/* The founder's own visits (2026-12-26). Opening any page once with
+            ?internal=1 marks that browser; from then on it sends nothing to Meta
+            or GA4. ?internal=0 undoes it. Runs before the tracking scripts. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var i=new URLSearchParams(location.search).get('internal');if(i==='1')localStorage.setItem('umevio_internal','1');if(i==='0')localStorage.removeItem('umevio_internal');if(localStorage.getItem('umevio_internal')==='1'){window.__umevioInternal=true;window['ga-disable-${client.tracking.ga4Id}']=true}}catch(e){}` }} />
         {/* Meta Domain Verification — TODO: add Umevio's own verification code from Meta Business */}
         {/* Preconnect — reduces critical-path latency for 3rd-party origins */}
         <link rel="preconnect" href="https://connect.facebook.net" crossOrigin="" />
@@ -54,7 +58,7 @@ export default function RootLayout({
         {/* GTM intentionally omitted — Umevio has no GTM container yet (client.tracking.gtmId is blank).
             When a container is created, re-add the GTM <Script> + noscript <iframe> here. */}
         {/* Meta Pixel stub — afterInteractive ensures fbq() exists before any button click */}
-        <Script id="meta-pixel-stub" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${client.tracking.pixelId}');fbq('track','PageView');`}</Script>
+        <Script id="meta-pixel-stub" strategy="afterInteractive">{`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');if(!window.__umevioInternal){fbq('init','${client.tracking.pixelId}');fbq('track','PageView')}`}</Script>
         {/* fbevents.js — still lazy-loaded to keep TBT low; queued calls above drain on load */}
         <Script id="meta-pixel-sdk" strategy="lazyOnload" src="https://connect.facebook.net/en_US/fbevents.js" />
         <noscript>
