@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(36px, 7vw, 52px)', lineHeight: 1.08, color: C.paper, margin: '28px 0 10px', fontWeight: 400 }}>
           Privacy policy
         </h1>
-        <p style={{ ...p, color: C.muted }}>For the Umevio AI video page (ads.umevio.com/ai-video). Effective 26 December 2026.</p>
+        <p style={{ ...p, color: C.muted }}>For the Umevio AI video page (ads.umevio.com/ai-video). Effective 30 December 2026.</p>
 
         <h2 style={h2}>Who is responsible</h2>
         <p style={p}>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
         <p style={p}>
           <strong style={{ color: C.paper }}>Meta Pixel and Meta Conversions API.</strong> When the page loads, when you send the form, and when you tap WhatsApp or Call,
           the page tells Meta (Facebook and Instagram) that it happened. It also tells Meta about the page steps listed above. With a form enquiry it also sends your phone number and first name, but only
-          hashed: scrambled one way on our server before they leave it, so Meta can match the enquiry to an ad click without receiving the raw details.
+          hashed: scrambled one way on our server before they leave it, so Meta can match the enquiry to an ad click without receiving the raw details. If we go on to talk or work together, we may also tell Meta that the enquiry was a good one, matched the same hashed way. What you told us is never sent.
           Meta also receives your IP address, browser details and its own click cookies.
         </p>
         <p style={p}>

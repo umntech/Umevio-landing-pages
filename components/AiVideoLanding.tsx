@@ -408,6 +408,13 @@ const HEROES: Record<'base' | 'k1' | 'k2', Hero> = {
   k2: { h1a: 'Same face. Same voice.', h1b: 'You film ', hot: 'once', lede: 'For the face of the business who hates retakes. One 15-minute recording, then your AI twin makes the reels. Every one is labelled as AI.' },
 };
 
+/* Which headline to show, decided before the first paint (2026-12-30). It used
+   to be React state set after load, so every ad visitor saw the general headline
+   for a moment, then the ad's own, and the page jumped. All three headlines are
+   now in the HTML and this script picks one through <html data-hero>. Same rule
+   as the lead tags: this visit's utm_content, else the one saved for 30 days. */
+const HERO_PICK = `try{var q=new URLSearchParams(location.search),c=q.get('utm_content')||'';if(!['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].some(function(k){return q.get(k)})){var v=JSON.parse(localStorage.getItem('umevio_ai_video_utm')||'null');if(v&&Date.now()-v.at<2592e6&&v.tags)c=v.tags.utm_content||''}c=c.toUpperCase();var h=/(^|[^A-Z0-9])K1([^0-9]|$)/.test(c)?'k1':/(^|[^A-Z0-9])K2([^0-9]|$)/.test(c)?'k2':'';if(h)document.documentElement.setAttribute('data-hero',h)}catch(e){}`;
+
 /* Trimmed to five on 2026-12-09 (mobile: the form now sits above this list).
    Dropped: "do it myself" (the DIY persona is not targeted), "are you an agency"
    and "is this allowed" (both covered by the label answer and the footer). */
@@ -663,6 +670,36 @@ const CSS = `
           .split { grid-template-columns: 1.05fr 0.95fr; gap: 60px; align-items: center; }
           .split-media { justify-self: end; margin-top: 0 !important; max-width: 400px; }
           .split-copy { max-width: 560px; }
+        }
+
+        /* One headline per ad, chosen by HERO_PICK before the first paint. */
+        .hv { display: none; }
+        .hv-base { display: inline; }
+        html[data-hero="k1"] .split--hero .hv-base, html[data-hero="k2"] .split--hero .hv-base { display: none; }
+        html[data-hero="k1"] .split--hero .hv-k1, html[data-hero="k2"] .split--hero .hv-k2 { display: inline; }
+
+        /* Phones, /ai-video: headline, then the reel, inside the first screen
+           (2026-12-30). 14 of 25 phone visitors never scrolled, and the reel
+           started ~870px down. The copy wrapper dissolves so the reel can sit
+           between the headline and the text; its height is what the screen has
+           left above the sticky bar. */
+        @media (max-width: 767px) {
+          .split--hero { display: flex; flex-direction: column; gap: 0; margin-top: -8px !important; }
+          .split--hero > .split-copy { display: contents; }
+          .split--hero .reveal { opacity: 1; transform: none; animation: none; transition: none; order: 3; }
+          .split--hero > .split-copy > .reveal:nth-child(1) { display: none; }
+          .split--hero > .split-copy > .reveal:nth-child(2) { order: 1; }
+          .split--hero > .reveal { order: 2; }
+          .split--hero h1 { font-size: clamp(33px, 10.4vw, 44px) !important; line-height: 1.04 !important; margin-top: 0 !important; }
+          .split--hero .split-media { max-width: none; margin-top: 16px !important; }
+          /* Never taller than 1.1x its width: below that the still has burned-in captions. */
+          .split--hero .hero-cover { height: clamp(240px, calc(100svh - 290px), calc((100vw - 56px) * 1.1)); }
+          /* Pinned from below, so a short phone loses ceiling, never the face. */
+          .split--hero .hero-cover img { position: absolute; left: 0; bottom: calc((100vw - 56px) * -0.675); }
+          @media (max-width: 400px) { .split--hero .hc-dur { display: none; } }
+          .split--hero .hc-play, .split--hero .hero-cover:hover .hc-play { width: 54px; height: 54px; top: auto; bottom: 14px; left: 14px; transform: none; padding-left: 4px;
+            box-shadow: 0 0 0 6px rgba(217,79,61,.22), 0 10px 28px rgba(0,0,0,.5); }
+          .split--hero .hc-foot { left: 82px; right: 14px; bottom: 14px; min-height: 54px; align-items: center; }
         }
 
         /* ── Hero cover ── a still of the 1080 master + a play affordance ── */
@@ -933,8 +970,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
      request skips the budget question: the ₹3,999 price already filters. */
   const [want, setWant] = useState<'' | 'trial' | 'monthly' | 'unsure'>('');
   const [utm, setUtm] = useState<Record<string, string>>({});
-  const [heroKey, setHeroKey] = useState<'base' | 'k1' | 'k2'>('base');
-  const hero = HEROES[samples ? 'base' : heroKey];
+  const heroKeys = samples ? (['base'] as const) : (['base', 'k1', 'k2'] as const);
   /* The sticky bar steps aside once the form is on screen: it would otherwise
      sit on top of the fields and the submit button, worst with the keyboard up. */
   const [formInView, setFormInView] = useState(false);
@@ -962,9 +998,6 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       }
     } catch { /* storage unavailable: use this visit's tags only */ }
     setUtm(keep);
-    const uc = (keep.utm_content || '').toUpperCase();
-    if (/(^|[^A-Z0-9])K1([^0-9]|$)/.test(uc)) setHeroKey('k1');
-    else if (/(^|[^A-Z0-9])K2([^0-9]|$)/.test(uc)) setHeroKey('k2');
     /* fbc = Meta's click ID, which ties a lead to the exact ad click. The pixel
        writes the _fbc cookie itself, but it loads lazily and some browsers block
        it, so CAPI events often went without one (Events Manager flagged low fbc
@@ -1187,6 +1220,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   return (
     <main style={{ background: T.warmDark, color: T.dust, minHeight: '100vh', overflowX: 'hidden' }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {!samples && <script dangerouslySetInnerHTML={{ __html: HERO_PICK }} />}
 
       {/* ── HERO ───────────────────────────────────────────────────────────── */}
       <section className="av-grain" style={{ position: 'relative', padding: `clamp(74px, 9vw, 104px) 20px ${PAD.tight}` }}>
@@ -1196,7 +1230,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
           ume<span style={{ color: T.rouge }}>vio</span>
         </a>
 
-        <div className="split" style={{ position: 'relative', maxWidth: 1120, margin: '0 auto' }}>
+        <div className={samples ? 'split' : 'split split--hero'} style={{ position: 'relative', maxWidth: 1120, margin: '0 auto' }}>
 
           <div className="split-copy">
           <Reveal>
@@ -1210,7 +1244,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
             {/* Was "Record once. Post every day." — a promise the 4-reels-a-month
                 plan does not keep. Now matches the ads' "your own AI avatar". */}
             <h1 style={{ fontFamily: SERIF, fontSize: 'clamp(46px, 9.4vw, 88px)', lineHeight: 1.0, letterSpacing: '-0.025em', margin: `${SP.lg}px 0 0`, color: T.paper, maxWidth: 900 }}>
-              {hero.h1a}<br />{hero.h1b}<span style={{ color: T.rouge }}>{hero.hot}</span>.
+              {heroKeys.map((k) => <span key={k} className={`hv hv-${k}`}>{HEROES[k].h1a}<br />{HEROES[k].h1b}<span style={{ color: T.rouge }}>{HEROES[k].hot}</span>.</span>)}
             </h1>
           </Reveal>
 
@@ -1219,7 +1253,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
               before this, every word of body copy was Outfit. */}
           <Reveal delay={120}>
             <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(19px, 2.4vw, 25px)', lineHeight: 1.5, color: T.dust, margin: `${SP.lg}px 0 0`, maxWidth: 580 }}>
-              {hero.lede}
+              {heroKeys.map((k) => <span key={k} className={`hv hv-${k}`}>{HEROES[k].lede}</span>)}
             </p>
           </Reveal>
 
@@ -1295,7 +1329,12 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                      rude on mobile data. The poster is a still of the same 1080 master — it
                      costs 40 KB and looks perfect — so the FIRST thing anyone sees is
                      maximum quality, which is the whole argument of this page. */
-                  <button onClick={() => setHeroOn(true)} className="hero-cover" aria-label="Play the demo video with sound">
+                  <button onClick={() => {
+                    /* Phones show a cropped cover, so the reel opens in the full
+                       player there instead of growing the page under the thumb. */
+                    if (!samples && window.matchMedia('(max-width: 767px)').matches) setPlaying({ ...LIBRARY[0], s: 'hero' });
+                    else setHeroOn(true);
+                  }} className="hero-cover" aria-label="Play the demo video with sound">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/images/ai-video/d1-poster.webp" alt="Sreevin speaking to camera in the finished, edited video" width={1080} height={1920} />
                     <span className="hc-scrim" aria-hidden />
