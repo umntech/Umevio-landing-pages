@@ -54,7 +54,7 @@ export default function PrivacyPage() {
         <p style={p}><strong style={{ color: C.paper }}>If you fill in the form:</strong></p>
         <List items={[
           'your name and WhatsApp number',
-          'if you choose to answer: what you do, what has stopped you posting video, and a budget range',
+          'if you choose to answer: what you do, what has stopped you posting video, the best time to call you, and a budget range',
           'which plan you asked about, if you came from a price card',
           'which ad or link brought you here (for example utm_content and the Facebook click ID in the page address)',
         ]} />

@@ -920,6 +920,7 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   const [work, setWork] = useState('');
   const [blocker, setBlocker] = useState('');
   const [budget, setBudget] = useState('');
+  const [callTime, setCallTime] = useState('');
   const [wantErr, setWantErr] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -989,6 +990,10 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
   }, []);
 
   const wa = `https://wa.me/${client.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(samples ? "Hi Sreevin — I've watched the sample videos and I'd like to talk." : "Hi Sreevin — I saw the AI video page and I'd like to know more.")}`;
+
+  /* After the form is sent the message carries their name, so the chat that
+     lands on the founder's phone can be matched to the lead (2026-12-30). */
+  const waSent = `https://wa.me/${client.whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${client.founder.name}, I'm ${name.trim()}. I just sent the form on your AI video page.${callTime ? ` ${callTime} is a good time to call me.` : ''}`)}`;
 
   /* The pixel and the server send the same event under one event_id, so Meta
      counts it once but still gets it when an ad blocker or iOS eats the pixel.
@@ -1110,7 +1115,9 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
       }
       return;
     }
-    if (want !== 'trial' && !budget) {
+    /* Only a monthly plan needs a budget answer (2026-12-30). "Not sure yet"
+       visitors may skip it: two people got stuck on this question. */
+    if (want === 'monthly' && !budget) {
       setErr('Please choose what fits your budget, so we can tell quickly if this works.'); formError('budget');
       return;
     }
@@ -1125,8 +1132,10 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          name, phone, work, blocker,
-          budget: want === 'trial' ? 'trial (not asked)' : budget,
+          /* call_time is never blank and never follows blocker: the lead tracker
+             reads this email line by line, and a blank answer would swallow it. */
+          name, phone, call_time: callTime || 'not chosen', work, blocker,
+          budget: want === 'trial' ? 'trial (not asked)' : budget || 'not chosen',
           want: want === 'trial' ? 'Try 1 reel (₹3,999)' : want === 'monthly' ? 'Monthly plan' : 'Not sure yet',
           plan: plan || 'not chosen',
           ...utm,
@@ -1633,8 +1642,9 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
               <div style={{ textAlign: 'center', padding: '20px 0' }}>
                 <div style={{ color: T.sage, marginBottom: SP.md, display: 'flex', justifyContent: 'center' }}>{Icon.check}</div>
                 <h2 style={{ fontFamily: SERIF, fontSize: FS.lg + 4, color: T.paper, margin: `0 0 ${SP.sm}px` }}>Got it.</h2>
-                <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, margin: `0 0 ${SP.lg}px` }}>I&rsquo;ll message you personally, usually within a few hours, during working hours ({client.hours}).</p>
-                <a href={wa} onClick={onWa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, background: 'transparent', boxShadow: `inset 0 0 0 1px rgba(240,233,223,.24)`, color: T.dust, textDecoration: 'none', padding: '14px 24px', borderRadius: RA.pill, fontWeight: 500, cursor: 'pointer' }}>{Icon.whatsapp} Want to chat now? WhatsApp me</a>
+                <p style={{ fontSize: FS.base, lineHeight: 1.65, color: T.muted, margin: `0 auto ${SP.lg}px`, maxWidth: 420 }}>Want a faster reply? Send me a WhatsApp now. The message is already written, just press send.</p>
+                <a href={waSent} onClick={onWa} target="_blank" rel="noopener noreferrer" className="av-btn" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 52, maxWidth: 360, margin: '0 auto', background: T.rouge, color: T.paper, textDecoration: 'none', padding: '16px 10px', whiteSpace: 'nowrap', borderRadius: RA.pill, fontWeight: 600, fontSize: FS.sm, boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 16px 40px rgba(217,79,61,.26)', cursor: 'pointer' }}>{Icon.whatsapp} Message me on WhatsApp</a>
+                <p style={{ fontSize: FS.sm, lineHeight: 1.6, color: T.muted, margin: `${SP.lg}px auto 0`, maxWidth: 420 }}>Or wait for me: I&rsquo;ll message you personally, usually within a few hours, during working hours ({client.hours}).</p>
               </div>
             ) : (
               <>
@@ -1677,6 +1687,8 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                   <Field label="WhatsApp number" htmlFor="f-phone">
                     <input id="f-phone" className="av-in" required inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" style={inputStyle} />
                   </Field>
+                  <Choices legend="Best time to call?" name="call_time" optional columns={3} value={callTime} onPick={setCallTime}
+                    options={[['Morning', 'Morning'], ['Afternoon', 'Afternoon'], ['Evening', 'Evening']]} />
                   <Field label="What do you do?" htmlFor="f-work">
                     <input id="f-work" className="av-in" required value={work} onChange={(e) => setWork(e.target.value)} placeholder="e.g. career coach for mid-career switchers" style={inputStyle} />
                   </Field>
@@ -1684,18 +1696,17 @@ export default function AiVideoLanding({ samples = false }: { samples?: boolean 
                     <textarea id="f-blocker" className="av-in" rows={3} value={blocker} onChange={(e) => setBlocker(e.target.value)} placeholder="Be honest, this is the useful bit" style={{ ...inputStyle, resize: 'vertical' }} />
                   </Field>
                   {want !== 'trial' && (
-                  <Field label="What fits your budget?" htmlFor="f-budget">
-                    <select id="f-budget" className="av-select" required value={budget} onChange={(e) => setBudget(e.target.value)} style={inputStyle}>
-                      <option value="">Choose one</option>
-                      {/* Real plan prices since 2026-12-26: "Under ₹12,000" hid
-                          everything from ₹500 up. Each value keeps its lt12 / 12-25 /
-                          25plus code first because the lead tracker reads that. */}
-                      <option value="12-25 (4 reels, ₹12,999)">4 reels · ₹12,999 a month</option>
-                      <option value="12-25 (8 reels, ₹22,999)">8 reels · ₹22,999 a month</option>
-                      <option value="25plus (12 reels, ₹29,999)">12 reels · ₹29,999 a month</option>
-                      <option value="lt12 (less than ₹12,999)">Less than ₹12,999 a month</option>
-                    </select>
-                  </Field>
+                    /* Real plan prices since 2026-12-26: "Under ₹12,000" hid everything
+                       from ₹500 up. Each value keeps its lt12 / 12-25 / 25plus code
+                       first because the lead tracker reads that. Tap buttons since
+                       2026-12-30: the dropdown stopped two visitors. */
+                    <Choices legend="What fits your budget?" name="budget" optional={want === 'unsure'} value={budget} onPick={setBudget}
+                      options={[
+                        ['12-25 (4 reels, ₹12,999)', '4 reels · ₹12,999 a month'],
+                        ['12-25 (8 reels, ₹22,999)', '8 reels · ₹22,999 a month'],
+                        ['25plus (12 reels, ₹29,999)', '12 reels · ₹29,999 a month'],
+                        ['lt12 (less than ₹12,999)', 'Less than ₹12,999 a month'],
+                      ]} />
                   )}
 
                   {err && <p role="alert" style={{ color: T.rougeLit, fontSize: FS.sm, margin: 0 }}>{err}</p>}
@@ -1877,6 +1888,34 @@ const inputStyle: CSSProperties = {
   border: 'none', boxShadow: 'inset 0 0 0 1px rgba(240,233,223,.16)',
   borderRadius: RA.sm, padding: '14px 16px', color: T.dust, fontSize: 16, fontFamily: 'inherit', outline: 'none',
 };
+
+/* A question answered with one tap. Real radio inputs underneath, so keyboards
+   and screen readers work and the form's onChange still fires. Tapping the
+   chosen answer again clears it when the question is optional. */
+function Choices({ legend, name, options, value, onPick, optional = false, columns = 1 }: {
+  legend: string; name: string; options: [string, string][]; value: string; onPick: (v: string) => void; optional?: boolean; columns?: number;
+}) {
+  return (
+    <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
+      <legend style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontSize: FS.xs, letterSpacing: '.08em', textTransform: 'uppercase', color: T.muted, marginBottom: 8, padding: 0 }}>
+        {legend}
+        {optional && <span style={{ letterSpacing: '.06em', color: T.dim, textTransform: 'none' }}>optional</span>}
+      </legend>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gap: 8 }}>
+        {options.map(([v, label]) => {
+          const on = value === v;
+          return (
+            <label key={v} className="av-choice" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: columns > 1 ? 'center' : 'flex-start', gap: 12, minHeight: 48, padding: columns > 1 ? '12px 4px' : '12px 16px', borderRadius: RA.sm, cursor: 'pointer', background: on ? 'rgba(217,79,61,.12)' : 'rgba(20,16,16,.6)', boxShadow: on ? 'inset 0 0 0 1px rgba(217,79,61,.6)' : 'inset 0 0 0 1px rgba(240,233,223,.16)', color: on ? T.paper : T.dust, fontSize: columns > 1 ? FS.sm : FS.base }}>
+              <input type="radio" name={name} value={v} checked={on} onChange={() => onPick(v)} onClick={() => { if (on && optional) onPick(''); }}
+                style={columns > 1 ? { position: 'absolute', inset: 0, width: '100%', height: '100%', margin: 0, opacity: 0, cursor: 'pointer' } : { accentColor: T.rouge, width: 18, height: 18, margin: 0, flexShrink: 0 }} />
+              {label}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 function Field({ label, htmlFor, optional = false, children }: { label: string; htmlFor: string; optional?: boolean; children: ReactNode }) {
   return (
